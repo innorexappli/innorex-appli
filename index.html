@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="INNOREX">
+<meta name="theme-color" content="#ffffff">
+<title>INNOREX Planning</title>
+<link rel="icon" href="icone-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pathway+Gothic+One&display=swap" rel="stylesheet">
+<script>
+/* ====== À REMPLIR (voir le guide, étape 2) ====== */
+window.INNOREX_CONFIG = {
+  SUPABASE_URL: "https://ajzpaghzlvyfljobqxfp.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqenBhZ2h6bHZ5Zmxqb2JxeGZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzU3MDYsImV4cCI6MjExMjIxMTcwNn0.eG-xQf0ugWiWEwZsHZ_ay45eRxnzy8PLwfFYIM7JcDY",
+  /* Formulaires chantier existants (Google + Dropbox) */
+  RAPPORT_URL: "https://script.google.com/macros/s/AKfycbwN-3itWq21l3-E5B6AVVBEUJV0jWoMaK719yLmbRbf73kw96iGuUG1Dz_GrIGuxL51tA/exec",
+  PERMIS_URL: "https://script.google.com/macros/s/AKfycbzkTAPv2kHEhbVYN4-ng0g_VjH04PVY8amlEoQ4YkrhH7_uGvRNvoml4h0m889LqKPC8A/exec?page=permis"
+};
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f5,#06162a);--card:light-dark(#fff,#0d2540);--ink:light-dark(#0A233D,#e8eef4);--mut:light-dark(#5a6b7b,#9db0c2);--line:light-dark(#d9e1e8,#1d3a5a);--soft:light-dark(#e4eef4,#12304f);--navy:#0A233D;--cy:#1E9FC2;--or:#E07A2E;--ok:#2E9E6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.nav-on{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.gt{font-family:"Pathway Gothic One","Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.mut{color:var(--mut)}.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:#fff;color:var(--navy);padding:calc(12px + env(safe-area-inset-top)) 0 10px;border-bottom:3px solid var(--cy)}
+.top .wrap{display:flex;align-items:center;gap:12px}.logo{height:38px;width:auto;display:block}
+.top p{margin:4px 0 0;font-size:12px;color:#5a6b7b}
+.role{font-size:12px;padding:5px 10px;border-radius:12px;border:1px solid #c9d3dc;color:var(--navy);white-space:nowrap;background:#fff}.role:empty{display:none}
+.band{padding:22px 0 8px}.band h2{font-size:28px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.hero{background:var(--navy);color:#fff;border:0;display:grid;gap:14px;padding:20px}.hero .gt{font-size:22px;color:#a9c6da}
+.plan{display:flex;gap:10px;align-items:flex-start}.plan b{font-size:18px;display:block}.plan small{color:#a9c6da}
+.dot{width:14px;height:14px;border-radius:4px;flex:none;margin-top:5px;display:inline-block}
+.big{width:100%;min-height:60px;border:0;border-radius:12px;font-size:19px;font-weight:700;color:#fff;background:var(--cy)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit}.chip.on{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
+label.f{display:grid;gap:6px;font-size:13px;color:var(--mut)}.hero label.f{color:#a9c6da}
+select,input{min-height:46px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+.hero select,.hero input{background:#12304f;border-color:#2a4d70;color:#fff}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{display:grid;justify-items:start;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:90px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.rows .row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.rows .row:last-child{border-bottom:0}
+.grow{flex:1}.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}.row.today{font-weight:700}
+.link{background:none;border:0;color:var(--cy);text-decoration:underline;padding:8px 0;min-height:44px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px}.tot .gt{font-size:30px}
+.wk{display:flex;align-items:center;gap:8px;margin-bottom:14px}.wk b{flex:1;text-align:center;font-size:17px}
+.nb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;color:var(--mut);white-space:nowrap}
+.td{background:var(--soft)}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.nm{font-weight:700;white-space:nowrap;padding-right:12px}
+.cell{width:100%;min-width:76px;min-height:44px;border-radius:8px;border:1px dashed var(--line);background:transparent;font-size:12px;line-height:1.15;padding:4px 6px;text-align:left;color:var(--mut)}
+.cell.set{border:0;color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin-top:12px}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:12px;height:12px;border-radius:3px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--cy);border-color:var(--cy);color:#fff}.btn.dan{color:var(--or);border-color:var(--or)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-family:"Pathway Gothic One",sans-serif;font-size:clamp(28px,8vw,40px);font-weight:400;line-height:1}.kpi small{font-size:13px;color:var(--mut)}
+.over{color:var(--or);font-weight:700}
+.hb{display:grid;gap:8px}.hb div{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;font-size:14px}.hb i{display:block;height:14px;border-radius:4px}
+.ent{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+body.nav-on .nav{display:flex}
+.nav button{flex:1;min-height:62px;border:0;background:none;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;color:var(--mut)}
+.nav button.on{color:var(--cy);font-weight:700}.nav svg{width:24px;height:24px}
+.shade{position:fixed;inset:0;background:rgba(6,22,42,.55);z-index:9;display:none;align-items:flex-end;justify-content:center}.shade.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}.sheet h3{font-size:24px}
+.opt{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;text-align:left}
+.opt.on{border-color:var(--cy);box-shadow:inset 0 0 0 2px var(--cy)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:10;display:none;max-width:90vw}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fm{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;line-height:1.2}
+.fm small{display:block;font-weight:400;opacity:.85;font-size:13px}.fm svg{width:26px;height:26px;flex:none}
+.fm.rap{background:var(--cy)}.fm.per{background:#7A1F2B}
+.tg{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13px;color:var(--mut)}
+.tg.on{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.ck{width:30px;height:30px;flex:none;border-radius:8px;border:2px solid var(--cy);background:none;margin-top:2px;position:relative}
+.ck.on{background:var(--ok);border-color:var(--ok)}.ck.on::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.urg{background:var(--or);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;vertical-align:2px}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--mut)}.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.login{max-width:420px;margin:28px auto 0;display:grid;gap:12px}
+@media(max-width:600px){table{font-size:13px}.top h1{font-size:30px}}
+</style></head><body>
+<header class="top"><div class="wrap">
+<div style="flex:1"><img class="logo" src="logo.png" alt="Innorex"><p>Planning &amp; heures des équipes</p></div><button class="role" id="role" data-act="compte"></button></div></header>
+<main id="app" class="wrap"><section class="band"><p class="mut">Chargement…</p></section></main>
+<nav class="nav" id="nav"></nav>
+<div class="shade" id="shade"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monday=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const today=()=>ymd(new Date());
+const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam'];
+const hhmm=t=>String(t||'').slice(0,5);
+const mins=t=>{const[h,m]=hhmm(t).split(':').map(Number);return h*60+m};
+const dur=p=>mins(p.h1)-mins(p.h0)-(p.pause||0);
+const fmtH=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h'+pad(m%60)};
+const dnum=s=>parse(s).getDate();
+const longD=s=>parse(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const shortD=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const ini=n=>String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const COLS=['#1E9FC2','#E07A2E','#2E9E6B','#8E5BD6','#D64561','#B8901A','#4A6FA5','#6B7B8C'];
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const TABS=[['planning','Planning','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['heures','Heures','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['taches','Tâches','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>'],['reglages','Réglages','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
+
+const C=window.INNOREX_CONFIG||{};
+const configOk=C.SUPABASE_URL&&!/VOTRE/.test(C.SUPABASE_URL)&&window.supabase;
+const sb=configOk?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
+const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
+const adm=()=>S.prof&&S.prof.role==='encadrement';
+const chOf=id=>S.ch.find(c=>c.id===id);
+const eqOf=id=>S.eq.find(e=>e.id===id);
+const actEq=()=>S.eq.filter(e=>e.actif);
+const actCh=()=>S.ch.filter(c=>c.actif);
+const planOf=(d,e)=>S.plan.find(p=>p.d===d&&p.emp_id===e);
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+async function q(p,ok){const {error}=await p;if(error){toast(/row-level|permission/i.test(error.message)?"Tu n'as pas le droit de faire ça.":'Erreur : '+error.message);throw error}if(ok)toast(ok);await load()}
+function sheet(h){$('#sheet').innerHTML=h;$('#shade').classList.add('open');const f=$('#sheet').querySelector('input,button,select');f&&f.focus()}
+function close(){$('#shade').classList.remove('open')}
+$('#shade').addEventListener('click',e=>{if(e.target.id==='shade')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* ---------- données ---------- */
+async function load(){
+  if(!S.user)return;
+  const {data:p}=await sb.from('profils').select('*').eq('id',S.user.id).maybeSingle();S.prof=p;
+  const r1=await sb.from('equipe').select('*').order('nom');S.eq=r1.data||[];
+  if(p&&p.role!=='en_attente'){
+    const wk=adm()?S.week:monday(today()),fin=addD(wk,6);
+    const [c,pl,h,e,pr,tk]=await Promise.all([
+      sb.from('chantiers').select('*').order('nom'),
+      sb.from('planning').select('*').gte('d',wk).lte('d',fin),
+      sb.from('heures').select('*').gte('d',wk).lte('d',fin).order('d').order('h0'),
+      sb.from('evenements').select('*').gte('d',wk).lte('d',fin).order('d').order('h'),
+      adm()?sb.from('profils').select('*').order('cree_le'):Promise.resolve({data:[]}),
+      sb.from('taches').select('*').order('cree_le',{ascending:false})]);
+    S.taches=tk.data||[];S.ch=c.data||[];S.plan=pl.data||[];S.hr=h.data||[];S.ev=e.data||[];S.profils=pr.data||[];
+  }
+  S.loading=false;render();
+  if(!S.notif){await etatNotif();render()}
+}
+
+/* ---------- écrans ---------- */
+function vLogin(){
+  if(!configOk)return `<section class="band"><div class="card"><b>Appli pas encore configurée</b><p class="mut">Il faut mettre l'adresse et la clé Supabase en haut du fichier index.html (guide, étape 2).</p></div></section>`;
+  const m=S.mode;
+  if(m==='nouveaumdp')return `<form class="login card" id="fMdp"><h2>Nouveau mot de passe</h2><input type="password" name="p" minlength="8" required placeholder="8 caractères minimum" autocomplete="new-password"><button class="big">Enregistrer</button></form>`;
+  return `<form class="login card" id="fLog"><h2>${m==='inscription'?'Créer mon compte':m==='oubli'?'Mot de passe oublié':'Connexion'}</h2>
+  <label class="f">E-mail<input type="email" name="e" required autocomplete="email" value="${esc(ls.get('inx_mail')||'')}"></label>
+  ${m!=='oubli'?`<label class="f">Mot de passe<input type="password" name="p" required minlength="8" autocomplete="${m==='inscription'?'new-password':'current-password'}"></label>`:''}
+  <button class="big">${m==='inscription'?'Créer mon compte':m==='oubli'?'Recevoir un lien par mail':'Se connecter'}</button>
+  ${m==='connexion'||m==='login'?'<button type="button" class="link" data-act="mode" data-m="inscription">Première fois ? Créer mon compte</button><button type="button" class="link" data-act="mode" data-m="oubli">Mot de passe oublié</button>':'<button type="button" class="link" data-act="mode" data-m="login">Retour à la connexion</button>'}</form>`;
+}
+function vAttente(){
+  const p=S.prof;
+  if(!p)return `<section class="band"><div class="card"><p>Compte en cours de création… recharge la page dans quelques secondes.</p></div></section>`;
+  if(p.demande_emp){const e=eqOf(p.demande_emp);return `<section class="band"><h2>Demande envoyée</h2><div class="card"><p>Tu as demandé l'accès en tant que <b>${esc(e?e.nom:'?')}</b>.</p><p class="mut" style="margin-bottom:0">L'encadrement doit valider. Reviens sur l'appli un peu plus tard.</p></div><div class="bar"><button class="btn" data-act="reload">Vérifier</button><button class="link" data-act="redem">Je me suis trompé de nom</button></div></section>`}
+  return `<section class="band"><h2>Ton accès personnel</h2><p class="mut">Choisis ton nom. L'encadrement va valider, puis l'appli s'ouvrira avec ton accès à toi : personne d'autre ne pourra saisir tes heures ni les voir.</p><div class="who">${actEq().map(e=>`<button class="pick" data-act="dem" data-id="${esc(e.id)}"><span class="av">${esc(ini(e.nom))}</span><b>${esc(e.nom)}</b><small class="mut">${esc(e.poste||'')}</small></button>`).join('')}</div><p class="mut" style="font-size:13px;margin-top:16px">Encadrement : ne choisis pas de nom, demande à Thomas de valider ton compte.</p></section>`;
+}
+const ICR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>';
+const ICP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>';
+const okUrl=u=>/^https:\/\//.test(u||'');
+function formulaires(rap,per){
+  const b=[];if(rap&&okUrl(C.RAPPORT_URL))b.push(`<a class="fm rap" href="${esc(C.RAPPORT_URL)}" target="_blank" rel="noopener">${ICR}<span>Rapport de chantier<small>À remplir chaque jour, avec photos</small></span></a>`);
+  if(per&&okUrl(C.PERMIS_URL))b.push(`<a class="fm per" href="${esc(C.PERMIS_URL)}" target="_blank" rel="noopener">${ICP}<span>Permis espace confiné<small>Avant chaque entrée</small></span></a>`);
+  return b.length?`<section class="band"><h2>Formulaires chantier</h2><div class="forms">${b.join('')}</div></section>`:'';
+}
+const nomP=id=>{const p=S.profils.find(x=>x.id===id);if(!p)return id===S.user.id?monNom():'?';return (p.nom||'').trim()||((eqOf(p.emp_id)||{}).nom)||p.email||'?'};
+const monNom=()=>{const p=S.prof||{};return (p.nom||'').trim()||((eqOf(p.emp_id)||{}).nom)||(S.user&&S.user.email)||''};
+const comptes=()=>S.profils.filter(p=>p.role!=='en_attente').sort((a,b)=>nomP(a.id).localeCompare(nomP(b.id),'fr'));
+function ligneTache(t,edit){const late=!t.faite&&t.echeance&&t.echeance<today();
+  return `<div class="row" style="align-items:flex-start"><button class="ck${t.faite?' on':''}" data-act="tk" data-id="${esc(t.id)}" aria-label="${t.faite?'Marquer à faire':'Marquer comme faite'}" aria-pressed="${t.faite}"></button>
+  <span class="grow"${edit?` data-act="tkedit" data-id="${esc(t.id)}" style="cursor:pointer"`:''}><b style="${t.faite?'text-decoration:line-through;opacity:.6':''}">${t.urgent&&!t.faite?'<span class="urg">Urgent</span> ':''}${esc(t.titre)}</b>${t.detail?`<br><small class="mut">${esc(t.detail)}</small>`:''}
+  <br><small class="${late?'over':'mut'}">${edit?'Pour '+esc(nomP(t.pour))+' · ':''}${t.cree_par_nom?'donnée par '+esc(t.cree_par_nom):''}${t.echeance?' · '+(late?'en retard, ':'')+'pour le '+esc(shortD(t.echeance)):''}${t.faite&&t.faite_le?' · faite le '+esc(shortD(t.faite_le.slice(0,10))):''}</small></span></div>`}
+/* ---------- notifications ---------- */
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const installee=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+async function etatNotif(){S.notif='?';try{if(!pushOk()){S.notif=iOS()&&!installee()?'installer':'non';return}const r=await navigator.serviceWorker.register('sw.js');const sub=await r.pushManager.getSubscription();S.notif=sub&&Notification.permission==='granted'?'ok':(Notification.permission==='denied'?'refuse':'off')}catch(e){S.notif='non'}}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function activerNotif(){
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){S.notif='refuse';render();toast('Notifications refusées. Tu peux les réactiver dans les réglages du téléphone.');return}
+    const {data,error}=await sb.functions.invoke('notifications',{body:{action:'cle'}});if(error||!data||!data.cle)throw error||new Error('clé');
+    const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.cle)});
+    const j=sub.toJSON();const {error:e2}=await sb.from('abonnements_push').upsert({endpoint:j.endpoint,user_id:S.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth});if(e2)throw e2;
+    S.notif='ok';render();toast('Notifications activées');
+  }catch(e){console.error(e);toast('Impossible d\'activer les notifications pour le moment.')}
+}
+function carteNotif(){
+  const n=S.notif;if(n==='ok'||n==='non'||n==='?'||!n)return '';
+  if(n==='installer')return `<section class="band"><div class="card" style="border-color:var(--cy)"><b>Recevoir les notifications</b><p class="mut" style="margin:6px 0 0">Installe d'abord l'appli : dans Safari, bouton Partager puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'icône Innorex.</p></div></section>`;
+  if(n==='refuse')return `<section class="band"><div class="card"><b>Notifications bloquées</b><p class="mut" style="margin:6px 0 0">Pour les réactiver : Réglages de l'iPhone, puis Notifications, puis Innorex.</p></div></section>`;
+  return `<section class="band"><div class="card" style="border-color:var(--cy);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="grow"><b>Activer les notifications</b><br><small class="mut">${adm()?'Demandes d\'accès à valider, tâches, événements.':'Rappel des heures, planning, tâches et événements.'}</small></span><button class="btn pri" data-act="notifon">Activer</button></div></section>`;
+}
+function newF(d){const pl=planOf(d,S.prof.emp_id);return {d,id:null,h0:ls.get('inx_h0')||'07:30',h1:ls.get('inx_h1')||'16:30',pause:Number(ls.get('inx_pz')||60),ch:pl?pl.chantier_id:null}}
+function vEquipe(){
+  const me=eqOf(S.prof.emp_id);if(!me)return `<section class="band"><div class="card">Ta fiche n'existe plus : contacte l'encadrement.</div></section>`;
+  const t=today(),mon=monday(t),pc=chOf((planOf(t,me.id)||{}).chantier_id);
+  const F=S.f||(S.f=newF(t));
+  const mine=S.hr.filter(h=>h.d===t);
+  const evD=d=>S.ev.filter(v=>v.d===d);
+  const who=v=>v.pour&&v.pour.length?' (pour '+v.pour.map(id=>(eqOf(id)||{nom:'?'}).nom.split(' ')[0]).join(', ')+')':'';
+  const evTxt=v=>(v.h?hhmm(v.h)+' · ':'')+v.titre+(v.lieu?' — '+v.lieu:'')+who(v);
+  const days=JOURS.map((_,i)=>addD(mon,i)).filter(d=>d<=t);
+  const fc=chOf(F.ch)||chOf((planOf(F.d,me.id)||{}).chantier_id);
+  let h=carteNotif()+`<section class="band"><h2>Bonjour ${esc(me.nom.split(' ')[0])}</h2><div class="card hero"><div class="gt">${esc(longD(t))}</div>
+  <div class="plan">${pc?`<i class="dot" style="background:${esc(pc.couleur)}"></i><div><small>Prévu aujourd'hui</small><b>${esc(pc.nom)}</b><small>${esc(pc.adresse||'')}</small></div>`:'<div><small>Prévu aujourd\'hui</small><b>Rien au planning</b></div>'}</div>`;
+  const et=evD(t);if(et.length)h+=`<div style="background:#12304f;border-radius:10px;padding:10px 12px"><small style="color:#a9c6da">Événements aujourd'hui</small>${et.map(v=>`<div><b>${esc(evTxt(v))}</b></div>`).join('')}</div>`;
+  h+=`<div class="gt" style="color:#fff;font-size:24px">${F.id?'Modifier mes heures':'Mes heures'}</div>
+  <label class="f">Jour<select id="fD">${days.map(d=>`<option value="${d}"${d===F.d?' selected':''}>${d===t?'Aujourd\'hui':esc(longD(d))}</option>`).join('')}</select></label>
+  <div><small style="color:#a9c6da">Chantier (d'après le planning)</small><div style="font-weight:700;font-size:18px">${fc?esc(fc.nom):'Pas de chantier prévu ce jour-là'}</div>${fc?'':'<small style="color:#a9c6da">Tu peux quand même enregistrer, l\'encadrement complétera.</small>'}</div>
+  <div class="g2"><label class="f">Arrivée<input type="time" id="fH0" value="${esc(F.h0)}"></label><label class="f">Départ<input type="time" id="fH1" value="${esc(F.h1)}"></label></div>
+  <div><label class="f">Pause déjeuner</label><div class="chips" style="margin-top:6px">${[0,30,45,60].map(m=>`<button class="chip${F.pause===m?' on':''}" data-act="fp" data-m="${m}">${m?m+' min':'Aucune'}</button>`).join('')}</div></div>
+  <button class="big" data-act="save">${F.id?'Enregistrer la modification':'Enregistrer mes heures'}</button>${F.id?'<button class="link" style="color:#a9c6da" data-act="fnew">Annuler la modification</button>':''}`;
+  if(mine.length)h+=`<div><small style="color:#a9c6da">Déjà enregistré aujourd'hui</small>${mine.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #2a4d70"><b>${hhmm(p.h0)} → ${hhmm(p.h1)}</b><button class="link" style="color:#a9c6da;padding:0;min-height:0" data-act="fed" data-id="${esc(p.id)}">Modifier</button></div>`).join('')}</div>`;
+  const mesT=S.taches.filter(x=>!x.faite||(x.faite_le&&x.faite_le.slice(0,10)>=addD(t,-7)));
+  h+=`</div></section>`+(mesT.length?`<section class="band"><h2>Mes tâches</h2><div class="card rows">${mesT.map(x=>ligneTache(x,false)).join('')}</div></section>`:'')+formulaires(me.acces_rapport,me.acces_permis);let tot=0;
+  h+=`<section class="band"><h2>Ma semaine</h2><div class="card rows">${JOURS.map((j,i)=>{const d=addD(mon,i),c=chOf((planOf(d,me.id)||{}).chantier_id),ps=S.hr.filter(p=>p.d===d),m=ps.reduce((s,p)=>s+dur(p),0);tot+=m;
+    return `<div class="row${d===t?' today':''}"${d<=t?` data-act="fday" data-d="${d}" style="cursor:pointer"`:''}><span style="width:62px">${j} ${dnum(d)}</span><span class="grow">${c?`<i class="dot" style="vertical-align:-1px;margin:0 6px 0 0;background:${esc(c.couleur)}"></i>${esc(c.nom)}`:'<span class="mut">—</span>'}${evD(d).map(v=>`<br><small style="color:var(--cy);font-weight:700">● ${esc(evTxt(v))}</small>`).join('')}</span><span class="num">${ps.length?ps.map(p=>hhmm(p.h0)+'–'+hhmm(p.h1)).join(' · '):(d<=t?'<span class="mut" style="font-weight:400">à remplir</span>':'')}</span></div>`}).join('')}
+  <div class="tot"><span class="mut">Total semaine</span><span class="gt">${fmtH(tot)}</span></div></div></section>`;
+  return h;
+}
+function weekNav(){const a=S.week,b=addD(a,5);return `<div class="wk"><button class="nb" data-act="wk" data-n="-7" aria-label="Semaine précédente">‹</button><b>Semaine du ${esc(shortD(a))} au ${esc(shortD(b))}</b><button class="nb" data-act="wk" data-n="7" aria-label="Semaine suivante">›</button></div>${a!==monday(today())?'<p style="text-align:center;margin:-6px 0 12px"><button class="link" data-act="wk" data-n="0">Revenir à cette semaine</button></p>':''}`}
+function vPlanning(){
+  const t=today(),days=JOURS.map((_,i)=>addD(S.week,i));
+  let h=carteNotif()+formulaires(true,true)+`<section class="band"><h2>Planning des équipes</h2>${weekNav()}<div class="card scroll"><table><thead><tr><th>Équipe</th>${days.map((d,i)=>`<th class="${d===t?'td':''}">${JOURS[i]} ${dnum(d)}</th>`).join('')}</tr></thead><tbody>`;
+  h+=actEq().map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${days.map(d=>{const c=chOf((planOf(d,e.id)||{}).chantier_id);return `<td class="${d===t?'td':''}"><button class="cell${c?' set':''}" ${c?`style="background:${esc(c.couleur)}"`:''} data-act="cell" data-d="${d}" data-e="${esc(e.id)}">${c?esc(c.nom):'+'}</button></td>`}).join('')}</tr>`).join('');
+  h+=`</tbody></table></div><div class="legend">${actCh().map(c=>`<span><i style="background:${esc(c.couleur)}"></i>${esc(c.nom)}</span>`).join('')||'<span class="mut">Crée tes chantiers dans Réglages.</span>'}</div>`;
+  h+=`<h2 style="margin-top:22px">Événements</h2><div class="card">${S.ev.length?S.ev.map(v=>{const w=!v.pour||!v.pour.length?'Toute l\'équipe':v.pour.map(id=>(eqOf(id)||{}).nom||'?').join(', ');return `<button class="ent" data-act="evd" data-id="${esc(v.id)}"><span style="width:70px" class="mut">${JOURS[(parse(v.d).getDay()+6)%7]||'Dim'} ${dnum(v.d)}</span><span class="grow"><b>${esc((v.h?hhmm(v.h)+' · ':'')+v.titre+(v.lieu?' — '+v.lieu:''))}</b><br><small class="mut">${v.prive?'Privé · encadrement seulement':esc(w)}</small></span></button>`}).join(''):'<p class="mut" style="margin:0">Aucun événement cette semaine.</p>'}</div>`;
+  h+=`<div class="bar"><button class="btn pri" data-act="evd" data-id="">+ Ajouter un événement</button><button class="btn" data-act="copywk">Copier la semaine précédente</button></div><p class="mut" style="font-size:13px">Les gars voient les formulaires chantier seulement si tu leur as donné l'accès dans Réglages. Touche une case pour mettre quelqu'un sur un chantier. Chaque gars voit son planning et tous les événements non privés.</p></section>`;
+  return h;
+}
+function vHeures(){
+  const days=JOURS.map((_,i)=>addD(S.week,i)),t=today(),per={};
+  S.hr.forEach(p=>{(per[p.emp_id]=per[p.emp_id]||{})[p.d]=(per[p.emp_id][p.d]||0)+dur(p)});
+  const people=S.eq.filter(e=>e.actif||per[e.id]),tot=S.hr.reduce((s,p)=>s+dur(p),0);
+  const sumOf=id=>Object.values(per[id]||{}).reduce((a,b)=>a+b,0);
+  const overN=people.filter(e=>sumOf(e.id)>35*60).length;
+  const miss=people.filter(e=>e.actif).reduce((n,e)=>n+days.filter(d=>d<=t&&d<addD(S.week,5)&&planOf(d,e.id)&&!(per[e.id]||{})[d]).length,0);
+  let h=`<section class="band"><h2>Heures saisies</h2>${weekNav()}<div class="kpi"><div><b>${fmtH(tot)}</b><small>Total équipe</small></div><div><b class="${miss?'over':''}">${miss}</b><small>Jours non remplis</small></div><div><b class="${overN?'over':''}">${overN}</b><small>Au-delà de 35h</small></div></div>
+  <div class="card scroll"><table><thead><tr><th>Équipe</th>${days.map((d,i)=>`<th class="n${d===t?' td':''}">${JOURS[i]} ${dnum(d)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${people.map(e=>{const r=per[e.id]||{},s=sumOf(e.id);return `<tr><td class="nm">${esc(e.nom)}</td>${days.map(d=>`<td class="n${d===t?' td':''}">${r[d]?fmtH(r[d]):(d<=t&&planOf(d,e.id)?'<span class="over">!</span>':'<span class="mut">·</span>')}</td>`).join('')}<td class="n ${s>35*60?'over':''}"><b>${fmtH(s)}</b></td></tr>`}).join('')}</tbody></table></div>
+  <p class="mut" style="font-size:13px">« ! » = prévu au planning mais pas d'heures saisies.</p>`;
+  const byCh={};S.hr.forEach(p=>byCh[p.chantier_id||'']=(byCh[p.chantier_id||'']||0)+dur(p));const mx=Math.max(1,...Object.values(byCh));
+  h+=`<h2 style="margin-top:18px">Par chantier</h2><div class="card hb">${Object.keys(byCh).length?Object.entries(byCh).sort((a,b)=>b[1]-a[1]).map(([id,m])=>{const c=chOf(id);return `<div><span>${esc(c?c.nom:'Sans chantier')}</span><i style="width:${(m/mx*100).toFixed(1)}%;background:${esc(c?c.couleur:COLS[7])}"></i><b class="num">${fmtH(m)}</b></div>`}).join(''):'<p class="mut" style="margin:0">Aucune heure cette semaine.</p>'}</div>`;
+  h+=`<h2 style="margin-top:18px">Détail</h2><div class="card">${S.hr.length?S.hr.map(p=>{const e=eqOf(p.emp_id),c=chOf(p.chantier_id);return `<button class="ent" data-act="edit" data-id="${esc(p.id)}"><span style="width:58px" class="mut">${esc(shortD(p.d))}</span><span class="grow"><b>${esc(e?e.nom:'?')}</b><br><small class="mut">${esc(c?c.nom:'Sans chantier')} · ${hhmm(p.h0)}–${hhmm(p.h1)}${p.pause?' · pause '+p.pause+' min':''}</small></span><span class="num">${fmtH(dur(p))}</span></button>`}).join(''):'<p class="mut" style="margin:0">Rien pour cette semaine.</p>'}</div>
+  <div class="bar"><button class="btn pri" data-act="edit" data-id="">+ Ajouter des heures</button><button class="btn" data-act="rapport">Envoyer le rapport PDF maintenant</button></div><p class="mut" style="font-size:13px">Le rapport PDF (planning + horaires) part aussi tout seul chaque vendredi à 19 h.</p></section>`;
+  return h;
+}
+function vTaches(){
+  const f=S.tf,mine=S.taches.filter(t=>t.pour===S.user.id&&!t.faite);
+  const list=S.taches.filter(t=>f==='afaire'?!t.faite:t.faite).sort((a,b)=>f==='afaire'?((b.urgent-a.urgent)||String(a.echeance||'9999').localeCompare(String(b.echeance||'9999'))):String(b.faite_le).localeCompare(String(a.faite_le)));
+  const groupes={};list.filter(t=>!(f==='afaire'&&t.pour===S.user.id)).forEach(t=>(groupes[t.pour]=groupes[t.pour]||[]).push(t));
+  let h=`<section class="band"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Tâches</h2><button class="btn pri" data-act="tkedit" data-id="">+ Donner une tâche</button></div>`;
+  if(mine.length)h+=`<h3 style="font-size:20px;margin:6px 0 8px">Mes tâches</h3><div class="card rows" style="margin-bottom:18px">${mine.map(t=>ligneTache(t,true)).join('')}</div>`;
+  h+=`<div class="seg"><button class="${f==='afaire'?'on':''}" data-act="tf" data-f="afaire">À faire (${S.taches.filter(t=>!t.faite).length})</button><button class="${f==='faites'?'on':''}" data-act="tf" data-f="faites">Faites</button></div>`;
+  const ids=Object.keys(groupes).sort((a,b)=>nomP(a).localeCompare(nomP(b),'fr'));
+  h+=ids.length?ids.map(id=>`<h3 style="font-size:20px;margin:14px 0 8px">${esc(nomP(id))}</h3><div class="card rows">${groupes[id].map(t=>ligneTache(t,true)).join('')}</div>`).join(''):`<div class="card"><p class="mut" style="margin:0">${f==='afaire'?'Aucune tâche en cours.':'Aucune tâche terminée.'}</p></div>`;
+  return h+`<p class="mut" style="font-size:13px">Touche une tâche pour la modifier. Chacun voit les tâches qu'on lui a données et les coche quand c'est fait.</p></section>`;
+}
+function tkSheet(id){
+  const t=id?S.taches.find(x=>x.id===id):{titre:'',detail:'',pour:'',echeance:'',urgent:false};if(!t)return;
+  sheet(`<h3>${id?'Modifier la tâche':'Donner une tâche'}</h3><form id="fTk" style="display:grid;gap:10px">
+  <label class="f">Quoi<input name="titre" required maxlength="120" placeholder="Relancer le client pour le paiement…" value="${esc(t.titre)}"></label>
+  <label class="f">Pour qui<select name="pour" required><option value="">Choisir…</option>${comptes().map(p=>`<option value="${esc(p.id)}"${p.id===t.pour?' selected':''}>${esc(nomP(p.id))}${p.role==='encadrement'?' (encadrement)':''}</option>`).join('')}</select></label>
+  <label class="f">Pour quand (facultatif)<input type="date" name="echeance" value="${esc(t.echeance||'')}"></label>
+  <label class="f">Détails (facultatif)<input name="detail" maxlength="300" value="${esc(t.detail||'')}"></label>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="urgent" ${t.urgent?'checked':''} style="width:22px;min-height:22px"> Urgent</label>
+  <button class="btn pri">Enregistrer</button>${id?`<button type="button" class="btn dan" data-act="tkdel" data-id="${esc(id)}">Supprimer</button>`:''}<button type="button" class="btn" data-act="close">Annuler</button></form>`);
+  $('#fTk').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const row={titre:String(f.get('titre')).trim(),pour:f.get('pour'),echeance:f.get('echeance')||null,detail:String(f.get('detail')||'').trim(),urgent:f.get('urgent')==='on'};
+    if(!row.titre||!row.pour)return;close();q(id?sb.from('taches').update(row).eq('id',id):sb.from('taches').insert({...row,cree_par_nom:monNom()}),'Tâche enregistrée').catch(()=>{})};
+}
+function vReglages(){
+  const att=S.profils.filter(p=>p.role==='en_attente'&&p.id!==S.user.id);
+  const linked=id=>S.profils.find(p=>p.emp_id===id&&p.role==='equipe');
+  let h=att.length?`<section class="band"><h2>Demandes d'accès</h2><div class="card rows">${att.map(p=>{const e=eqOf(p.demande_emp);return `<div class="row" style="flex-wrap:wrap"><span class="grow" style="flex-basis:100%"><b>${e?esc(e.nom):'Pas de nom choisi'}</b><br><small class="mut">compte : ${esc(p.email||'')}</small></span>${e?`<button class="btn pri" data-act="okdem" data-id="${esc(p.id)}">Valider</button>`:''}<button class="btn" data-act="okenc" data-id="${esc(p.id)}">Encadrement</button><button class="btn dan" data-act="nodem" data-id="${esc(p.id)}">Refuser</button></div>`}).join('')}</div><p class="mut" style="font-size:13px">Vérifie l'adresse e-mail avant de valider. « Encadrement » donne accès à tout (planning, heures, réglages).</p></section>`:'';
+  h+=`<section class="band"><h2>Équipe</h2><div class="card rows">${S.eq.map(e=>{const l=linked(e.id);return `<div class="row" style="flex-wrap:wrap"><span class="av">${esc(ini(e.nom))}</span><span class="grow"><b>${esc(e.nom)}</b><br><small class="mut">${esc(e.poste||'')}${e.actif?'':' · archivé'}</small><br><small style="color:${l?'var(--ok)':'var(--mut)'}">${l?'Accès : '+esc(l.email||''):'Pas encore d\'accès'}</small></span><span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-left:46px"><small class="mut">Formulaires :</small><button class="tg${e.acces_rapport?' on':''}" data-act="acc" data-f="acces_rapport" data-id="${esc(e.id)}" aria-pressed="${!!e.acces_rapport}">Rapport de chantier</button><button class="tg${e.acces_permis?' on':''}" data-act="acc" data-f="acces_permis" data-id="${esc(e.id)}" aria-pressed="${!!e.acces_permis}">Permis espace confiné</button></span>${l?`<button class="btn" data-act="unlink" data-id="${esc(l.id)}">Retirer l'accès</button>`:''}<button class="btn" data-act="tog" data-c="equipe" data-id="${esc(e.id)}">${e.actif?'Archiver':'Réactiver'}</button></div>`}).join('')}</div>
+  <form class="card" id="fEq" style="display:grid;gap:10px;margin-top:10px"><b>Ajouter quelqu'un</b><div class="g2"><input name="nom" placeholder="Prénom Nom" required><input name="poste" placeholder="Poste"></div><button class="btn pri">Ajouter</button></form></section>`;
+  h+=`<section class="band"><h2>Chantiers</h2><div class="card rows">${S.ch.map(c=>`<div class="row"><i class="dot" style="margin:0;background:${esc(c.couleur)}"></i><span class="grow"><b>${esc(c.nom)}</b><br><small class="mut">${esc([c.client,c.adresse].filter(Boolean).join(' · '))}${c.actif?'':' · terminé'}</small></span><button class="btn" data-act="tog" data-c="chantiers" data-id="${esc(c.id)}">${c.actif?'Terminer':'Rouvrir'}</button></div>`).join('')||'<p class="mut" style="margin:0">Aucun chantier.</p>'}</div>
+  <form class="card" id="fCh" style="display:grid;gap:10px;margin-top:10px"><b>Nouveau chantier</b><input name="nom" placeholder="Nom du chantier" required><div class="g2"><input name="client" placeholder="Client"><input name="adresse" placeholder="Ville / adresse"></div><div class="chips">${COLS.map((c,i)=>`<label style="display:flex;gap:4px;align-items:center"><input type="radio" name="couleur" value="${c}" ${i===S.ch.length%8?'checked':''} style="width:22px;min-height:22px;accent-color:${c}"><i class="dot" style="margin:0;width:26px;height:26px;background:${c}"></i></label>`).join('')}</div><button class="btn pri">Créer le chantier</button></form></section>`;
+  const enc=S.profils.filter(p=>p.role==='encadrement');
+  h+=`<section class="band"><h2>Encadrement</h2><div class="card rows">${enc.map(p=>`<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc((p.nom||'').trim()||'Nom à renseigner')}</b>${p.id===S.user.id?' <small class="mut">(toi)</small>':''}<br><small class="mut">${esc(p.email||'')}</small></span><button class="btn" data-act="nomenc" data-id="${esc(p.id)}">Nom</button>${p.id!==S.user.id?`<button class="btn" data-act="unlink" data-id="${esc(p.id)}">Retirer</button>`:''}</div>`).join('')}</div><p class="mut" style="font-size:13px">Le nom sert dans les tâches (« donnée par Simon », « pour Tony »).</p></section>`;
+  return h;
+}
+
+function render(){
+  const logged=!!S.user,active=logged&&S.prof&&S.prof.role!=='en_attente';
+  $('#role').textContent=logged?(adm()?'Encadrement':active?'Équipe':'En attente'):'';
+  document.body.classList.toggle('nav-on',!!adm());
+  if(adm()&&!TABS.some(t=>t[0]===S.tab))S.tab='planning';
+  $('#nav').innerHTML=adm()?TABS.map(([k,l,ic])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</button>`).join(''):'';
+  if(S.mode==='nouveaumdp'||!logged){$('#app').innerHTML=vLogin();return}
+  if(S.loading)return;
+  $('#app').innerHTML=!active?vAttente():adm()?{planning:vPlanning,heures:vHeures,taches:vTaches,reglages:vReglages}[S.tab]():vEquipe();
+}
+
+/* ---------- feuilles ---------- */
+function editSheet(id){
+  const p=id?S.hr.find(x=>x.id===id):{d:today(),emp_id:(actEq()[0]||{}).id,chantier_id:null,h0:'07:30',h1:'16:30',pause:60,note:''};if(!p)return;
+  sheet(`<h3>${id?'Modifier les heures':'Ajouter des heures'}</h3><form id="fEd" style="display:grid;gap:10px">
+  <label class="f">Personne<select name="emp">${S.eq.map(e=>`<option value="${esc(e.id)}"${e.id===p.emp_id?' selected':''}>${esc(e.nom)}</option>`).join('')}</select></label>
+  <label class="f">Chantier<select name="ch"><option value="">Sans chantier</option>${S.ch.map(c=>`<option value="${esc(c.id)}"${c.id===p.chantier_id?' selected':''}>${esc(c.nom)}</option>`).join('')}</select></label>
+  <label class="f">Date<input type="date" name="d" required value="${esc(p.d)}"></label>
+  <div class="g2"><label class="f">Arrivée<input type="time" name="h0" required value="${esc(hhmm(p.h0))}"></label><label class="f">Départ<input type="time" name="h1" required value="${esc(hhmm(p.h1))}"></label></div>
+  <label class="f">Pause (minutes)<input type="number" name="pause" min="0" max="240" step="5" value="${Number(p.pause)||0}"></label>
+  <label class="f">Note<input name="note" maxlength="200" value="${esc(p.note||'')}"></label>
+  <button class="btn pri">Enregistrer</button>${id?`<button type="button" class="btn dan" data-act="del" data-id="${esc(id)}">Supprimer</button>`:''}<button type="button" class="btn" data-act="close">Annuler</button></form>`);
+  $('#fEd').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('h1')<=f.get('h0')){toast('Le départ doit être après l\'arrivée.');return}
+    const row={emp_id:f.get('emp'),chantier_id:f.get('ch')||null,d:f.get('d'),h0:f.get('h0'),h1:f.get('h1'),pause:Number(f.get('pause'))||0,note:String(f.get('note')||''),modifie_le:new Date().toISOString()};
+    close();q(id?sb.from('heures').update(row).eq('id',id):sb.from('heures').insert(row),'Enregistré').catch(()=>{})};
+}
+function evSheet(){
+  const E=S.evE;
+  sheet(`<h3>${E.id?'Modifier l\'événement':'Nouvel événement'}</h3><form id="fEv" style="display:grid;gap:10px">
+  <label class="f">Quoi<input name="titre" required maxlength="80" placeholder="RDV client, réunion, livraison…" value="${esc(E.titre)}"></label>
+  <div class="g2"><label class="f">Date<input type="date" name="d" required value="${esc(E.d)}"></label><label class="f">Heure<input type="time" name="h" value="${esc(hhmm(E.h))}"></label></div>
+  <label class="f">Lieu ou chantier<input name="lieu" maxlength="80" list="lch" value="${esc(E.lieu||'')}"><datalist id="lch">${actCh().map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist></label>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="prive" ${E.prive?'checked':''} style="width:22px;min-height:22px"> Privé : visible par l'encadrement seulement</label>
+  <div><label class="f">Pour qui (si pas privé)</label><div class="chips" style="margin-top:6px"><button type="button" class="opt${!E.pour.length?' on':''}" data-act="evw" data-id="">Toute l'équipe</button>${actEq().map(e=>`<button type="button" class="opt${E.pour.includes(e.id)?' on':''}" data-act="evw" data-id="${esc(e.id)}">${esc(e.nom)}</button>`).join('')}</div></div>
+  <button class="btn pri">Enregistrer</button>${E.id?'<button type="button" class="btn dan" data-act="evdel">Supprimer</button>':''}<button type="button" class="btn" data-act="close">Annuler</button></form>`);
+  $('#fEv').onsubmit=e=>{e.preventDefault();keepEv();const E=S.evE;if(!E.titre.trim())return;
+    const row={d:E.d,h:E.h||null,titre:E.titre.trim(),lieu:(E.lieu||'').trim(),pour:E.prive?[]:E.pour,prive:!!E.prive};
+    close();q(E.id?sb.from('evenements').update(row).eq('id',E.id):sb.from('evenements').insert(row),'Événement enregistré').catch(()=>{})};
+}
+function keepEv(){const f=$('#fEv');if(!f)return;const E=S.evE;E.titre=f.titre.value;E.d=f.d.value;E.h=f.h.value;E.lieu=f.lieu.value;E.prive=f.prive.checked}
+
+/* ---------- actions ---------- */
+document.addEventListener('change',e=>{const F=S.f;if(!F)return;const v=e.target.value;
+  if(e.target.id==='fH0')F.h0=v;else if(e.target.id==='fH1')F.h1=v;
+  else if(e.target.id==='fD'){const ex=S.hr.find(p=>p.d===v);S.f=ex?{d:v,id:ex.id,h0:hhmm(ex.h0),h1:hhmm(ex.h1),pause:ex.pause||0,ch:ex.chantier_id}:{...newF(v)};render()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  try{
+  if(a==='tab'){S.tab=b.dataset.k;ls.set('inx_tab',S.tab);render();scrollTo(0,0)}
+  else if(a==='close')close();
+  else if(a==='mode'){S.mode=b.dataset.m;render()}
+  else if(a==='reload')load();
+  else if(a==='notifon')await activerNotif();
+  else if(a==='notiftest'){close();const {data,error}=await sb.functions.invoke('notifications',{body:{action:'test'}});toast(error?'Test impossible':(data&&data.message)||'Envoyé')}
+  else if(a==='compte'){if(S.user)sheet(`<h3>Mon compte</h3><p>${esc(S.user.email)}</p>${S.notif==='ok'?'<button class="btn" data-act="notiftest">Tester les notifications</button>':''}<button class="btn" data-act="logout">Se déconnecter</button><button class="btn" data-act="close">Fermer</button>`)}
+  else if(a==='logout'){close();await sb.auth.signOut()}
+  else if(a==='dem'){const em=eqOf(id);sheet(`<h3>Tu es ${esc(em?em.nom:'')} ?</h3><p>Ta demande part à l'encadrement pour validation.</p><button class="btn pri" data-act="dem2" data-id="${esc(id)}">Oui, envoyer ma demande</button><button class="btn" data-act="close">Annuler</button>`)}
+  else if(a==='dem2'){close();await q(sb.rpc('demander_acces',{emp:id}),'Demande envoyée')}
+  else if(a==='redem'){await q(sb.rpc('demander_acces',{emp:null}))}
+  else if(a==='wk'){const n=Number(b.dataset.n);S.week=n?addD(S.week,n):monday(today());await load()}
+  else if(a==='fp'){S.f.pause=Number(b.dataset.m);render()}
+  else if(a==='fnew'){S.f=null;render()}
+  else if(a==='fed'||a==='fday'){const p=a==='fed'?S.hr.find(x=>x.id===id):S.hr.find(x=>x.d===b.dataset.d);S.f=p?{d:p.d,id:p.id,h0:hhmm(p.h0),h1:hhmm(p.h1),pause:p.pause||0,ch:p.chantier_id}:newF(b.dataset.d);render();scrollTo(0,0)}
+  else if(a==='save'){const F=S.f;if(!F.h0||!F.h1){toast('Mets l\'heure d\'arrivée et de départ.');return}if(F.h1<=F.h0){toast('Le départ doit être après l\'arrivée.');return}
+    ls.set('inx_h0',F.h0);ls.set('inx_h1',F.h1);ls.set('inx_pz',String(F.pause));
+    const pl=planOf(F.d,S.prof.emp_id);const row={emp_id:S.prof.emp_id,d:F.d,h0:F.h0,h1:F.h1,pause:F.pause,chantier_id:pl?pl.chantier_id:(F.ch||null),modifie_le:new Date().toISOString()};
+    const msg='Heures enregistrées : '+F.h0+' → '+F.h1;S.f=null;await q(F.id?sb.from('heures').update(row).eq('id',F.id):sb.from('heures').insert(row),msg)}
+  else if(a==='cell'){const d=b.dataset.d,em=b.dataset.e,cur=(planOf(d,em)||{}).chantier_id,e2=eqOf(em);
+    sheet(`<h3>${esc(e2?e2.nom:'')} · ${esc(longD(d))}</h3>${actCh().map(c=>`<button class="opt${c.id===cur?' on':''}" data-act="setp" data-d="${d}" data-e="${esc(em)}" data-id="${esc(c.id)}"><i class="dot" style="margin:0;background:${esc(c.couleur)}"></i>${esc(c.nom)}</button>`).join('')||'<p class="mut">Crée d\'abord un chantier dans Réglages.</p>'}<button class="opt${!cur?' on':''}" data-act="setp" data-d="${d}" data-e="${esc(em)}" data-id="">Pas affecté / repos</button>`)}
+  else if(a==='setp'){close();const d=b.dataset.d,em=b.dataset.e;await q(id?sb.from('planning').upsert({d,emp_id:em,chantier_id:id}):sb.from('planning').delete().eq('d',d).eq('emp_id',em))}
+  else if(a==='copywk')sheet(`<h3>Copier la semaine précédente ?</h3><p>Le planning de cette semaine sera remplacé par celui de la semaine du ${esc(shortD(addD(S.week,-7)))}.</p><button class="btn pri" data-act="copy2">Copier</button><button class="btn" data-act="close">Annuler</button>`);
+  else if(a==='copy2'){close();const p0=addD(S.week,-7);const {data,error}=await sb.from('planning').select('*').gte('d',p0).lte('d',addD(p0,6));if(error)throw error;
+    await sb.from('planning').delete().gte('d',S.week).lte('d',addD(S.week,6));
+    const rows=(data||[]).map(r=>({d:addD(r.d,7),emp_id:r.emp_id,chantier_id:r.chantier_id}));await q(rows.length?sb.from('planning').insert(rows):Promise.resolve({}),'Planning copié')}
+  else if(a==='evd'){const v=id?S.ev.find(x=>x.id===id):{d:S.week<=today()&&today()<=addD(S.week,6)?today():S.week,h:'',titre:'',lieu:'',pour:[],prive:false};if(!v)return;S.evE={...v,id:id||null,pour:[...(v.pour||[])]};evSheet()}
+  else if(a==='evw'){keepEv();const E=S.evE;E.pour=!id?[]:E.pour.includes(id)?E.pour.filter(x=>x!==id):[...E.pour,id];evSheet()}
+  else if(a==='evdel'){const E=S.evE;close();await q(sb.from('evenements').delete().eq('id',E.id),'Événement supprimé')}
+  else if(a==='edit')editSheet(id);
+  else if(a==='del'){close();await q(sb.from('heures').delete().eq('id',id),'Supprimé')}
+  else if(a==='tf'){S.tf=b.dataset.f;render()}
+  else if(a==='tkedit')tkSheet(id);
+  else if(a==='tk'){const t=S.taches.find(x=>x.id===id);if(t)await q(sb.rpc('marquer_tache',{t:id,fait:!t.faite}),t.faite?'Tâche remise à faire':'Bien joué, tâche faite')}
+  else if(a==='tkdel'){close();await q(sb.from('taches').delete().eq('id',id),'Tâche supprimée')}
+  else if(a==='nomenc'){const p=S.profils.find(x=>x.id===id);sheet(`<h3>Nom affiché</h3><form id="fNom" style="display:grid;gap:10px"><input name="nom" required maxlength="60" placeholder="Prénom Nom" value="${esc(p&&p.nom||'')}"><button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="close">Annuler</button></form>`);
+    $('#fNom').onsubmit=ev=>{ev.preventDefault();const n=String(new FormData(ev.target).get('nom')).trim();close();q(sb.from('profils').update({nom:n}).eq('id',id),'Nom enregistré').catch(()=>{})}}
+  else if(a==='acc'){const f=b.dataset.f,it=S.eq.find(x=>x.id===id);if(it&&(f==='acces_rapport'||f==='acces_permis'))await q(sb.from('equipe').update({[f]:!it[f]}).eq('id',id),(it[f]?'Accès retiré : ':'Accès donné : ')+(f==='acces_rapport'?'rapport de chantier':'permis espace confiné'))}
+  else if(a==='tog'){const c=b.dataset.c,it=(c==='equipe'?S.eq:S.ch).find(x=>x.id===id);if(it)await q(sb.from(c).update({actif:!it.actif}).eq('id',id))}
+  else if(a==='okdem'){const p=S.profils.find(x=>x.id===id);if(!p)return;
+    await sb.from('profils').update({role:'en_attente',emp_id:null}).eq('emp_id',p.demande_emp).neq('id',id);
+    await q(sb.from('profils').update({role:'equipe',emp_id:p.demande_emp,demande_emp:null}).eq('id',id),'Accès validé')}
+  else if(a==='okenc'){const p=S.profils.find(x=>x.id===id);sheet(`<h3>Passer en encadrement ?</h3><p>${esc(p?p.email:'')} pourra voir et modifier tout : planning, heures de tout le monde, réglages.</p><button class="btn pri" data-act="okenc2" data-id="${esc(id)}">Oui</button><button class="btn" data-act="close">Annuler</button>`)}
+  else if(a==='okenc2'){close();await q(sb.from('profils').update({role:'encadrement',emp_id:null,demande_emp:null}).eq('id',id),'Compte passé en encadrement')}
+  else if(a==='nodem'){await q(sb.from('profils').update({demande_emp:null}).eq('id',id),'Demande refusée')}
+  else if(a==='unlink')sheet(`<h3>Retirer cet accès ?</h3><p>Le compte ne pourra plus rien voir. Les heures déjà saisies restent.</p><button class="btn dan" data-act="unlink2" data-id="${esc(id)}">Retirer l'accès</button><button class="btn" data-act="close">Annuler</button>`);
+  else if(a==='unlink2'){close();await q(sb.from('profils').update({role:'en_attente',emp_id:null,demande_emp:null}).eq('id',id),'Accès retiré')}
+  else if(a==='rapport'){b.disabled=true;toast('Préparation du rapport…');const {data,error}=await sb.functions.invoke('rapport-hebdo',{body:{semaine:S.week}});b.disabled=false;
+    toast(error?'Envoi impossible : '+error.message:(data&&data.message)||'Rapport envoyé')}
+  }catch(err){console.error(err)}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target,fd=new FormData(f);
+  if(f.id==='fLog'){e.preventDefault();const em=String(fd.get('e')).trim(),pw=String(fd.get('p')||'');ls.set('inx_mail',em);
+    if(S.mode==='inscription'){const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});toast(error?'Erreur : '+error.message:'Compte créé. Ouvre le mail de confirmation, puis connecte-toi.');if(!error){S.mode='login';render()}}
+    else if(S.mode==='oubli'){const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});toast(error?'Erreur : '+error.message:'Lien envoyé, regarde tes mails.')}
+    else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)toast(/confirm/i.test(error.message)?'Confirme d\'abord ton adresse (lien reçu par mail).':'E-mail ou mot de passe incorrect.')}}
+  else if(f.id==='fMdp'){e.preventDefault();const {error}=await sb.auth.updateUser({password:String(fd.get('p'))});toast(error?'Erreur : '+error.message:'Mot de passe changé');if(!error){S.mode='login';load()}}
+  else if(f.id==='fEq'){e.preventDefault();await q(sb.from('equipe').insert({nom:String(fd.get('nom')).trim(),poste:String(fd.get('poste')||'').trim()}),'Ajouté').catch(()=>{})}
+  else if(f.id==='fCh'){e.preventDefault();await q(sb.from('chantiers').insert({nom:String(fd.get('nom')).trim(),client:String(fd.get('client')||'').trim(),adresse:String(fd.get('adresse')||'').trim(),couleur:fd.get('couleur')||COLS[0]}),'Chantier créé').catch(()=>{})}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user&&!$('#shade').classList.contains('open'))load()});
+
+/* ---------- démarrage ---------- */
+if(sb){
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){S.user=session&&session.user;S.mode='nouveaumdp';render();return}
+    const u=session?session.user:null;const changed=(u&&u.id)!==(S.user&&S.user.id);S.user=u;
+    if(!u){S.prof=null;S.loading=false;if(S.mode!=='inscription'&&S.mode!=='oubli')S.mode='login';render()}else if(changed){S.loading=true;setTimeout(load,0)}
+  });
+}else{S.loading=false;render()}
+}
+</script>
+</body></html>
