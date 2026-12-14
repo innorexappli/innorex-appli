@@ -358,17 +358,24 @@ function vSecurite(){const t=today();
     return `<div class="row" data-act="qsdet" data-id="${esc(x.id)}" style="cursor:pointer"><span class="grow"><b>${esc(x.theme)}</b><br><small class="mut">${qsInfo(x)}</small></span><span class="num ${x.d>t?'mut':inc?'over':'ok'}">${x.d>t?'à venir':n+' / '+pr.length+' signés'}</span></div>`}).join('')}</div>`
     :`<div class="card"><p class="mut" style="margin:0">Aucun quart d'heure sécurité pour l'instant. Crée le premier avec le bouton « + Quart d'heure ».</p></div>`;
   return h+`<p class="mut" style="font-size:13px">Les gars voient le quart d'heure sur leur écran, cochent « J'ai lu et compris » et signent au doigt. Le récapitulatif avec les signatures part dans le rapport du vendredi.</p></section>`}
+const qsParts=t=>String(t||'').split(' + ').map(x=>x.trim()).filter(Boolean);
+const qsSel=t=>qsParts(t).map(n=>THEMES.findIndex(x=>x[0]===n)).filter(i=>i>=0);
+const qsBloc=i=>'▸ '+THEMES[i][0].toUpperCase()+'\n'+THEMES[i][1];
+function qsToggle(i){keepQs();const E=S.qsE,parts=qsParts(E.theme),n=THEMES[i][0],on=parts.includes(n);
+  E.theme=(on?parts.filter(x=>x!==n):[...parts,n]).join(' + ');
+  if(on){E.contenu=E.contenu.split(qsBloc(i)).join('').split(THEMES[i][1]).join('').replace(/\n{3,}/g,'\n\n').trim()}
+  else{E.contenu=(E.contenu.trim()?E.contenu.trim()+'\n\n':'')+qsBloc(i)}
+  const y=$('#sheet').scrollTop;qsSheet();$('#sheet').scrollTop=y}
 function keepQs(){const f=$('#fQs');if(!f)return;const E=S.qsE;E.d=f.d.value;E.chantier_id=f.ch.value||null;E.theme=f.theme.value;E.contenu=f.contenu.value;E.anime_par=f.anime.value}
 function qsSheet(){const E=S.qsE;
   sheet(`<h3>${E.id?'Modifier le quart d\'heure':'Nouveau quart d\'heure sécurité'}</h3><form id="fQs" style="display:grid;gap:10px">
   <div class="g2"><label class="f">Date<input type="date" name="d" required value="${esc(E.d)}"></label><label class="f">Chantier<select name="ch"><option value="">Tous / dépôt</option>${actCh().map(c=>`<option value="${esc(c.id)}"${c.id===E.chantier_id?' selected':''}>${esc(c.nom)}</option>`).join('')}</select></label></div>
-  <label class="f">Thème tout prêt<select id="qsTh"><option value="">Choisir un thème INNOREX…</option>${THEMES.map((t,i)=>`<option value="${i}"${t[0]===E.theme?' selected':''}>${esc(t[0])}</option>`).join('')}</select></label>
-  <label class="f">Thème<input name="theme" required maxlength="100" value="${esc(E.theme)}" placeholder="Ou écris ton propre thème"></label>
+  <div><label class="f">Thèmes INNOREX (tu peux en choisir plusieurs)</label><div class="chips" style="margin-top:6px">${THEMES.map((t,i)=>`<button type="button" class="tg${qsSel(E.theme).includes(i)?' on':''}" style="min-height:40px;font-size:14px" data-act="qsth" data-i="${i}" aria-pressed="${qsSel(E.theme).includes(i)}">${esc(t[0])}</button>`).join('')}</div></div>
+  <label class="f">Thème(s)<input name="theme" required maxlength="400" value="${esc(E.theme)}" placeholder="Ou écris ton propre thème"></label>
   <label class="f">Ce qu'on dit aux gars<textarea name="contenu" rows="9" maxlength="3000">${esc(E.contenu)}</textarea></label>
   <label class="f">Animé par<input name="anime" maxlength="60" value="${esc(E.anime_par)}"></label>
   <div><label class="f">Qui doit signer</label><div class="chips" style="margin-top:6px"><button type="button" class="opt${!E.pour.length?' on':''}" data-act="qsw" data-id="">Toute l'équipe</button>${actEq().map(e=>`<button type="button" class="opt${E.pour.includes(e.id)?' on':''}" data-act="qsw" data-id="${esc(e.id)}">${esc(e.nom)}</button>`).join('')}</div></div>
   <button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="close">Annuler</button></form>`);
-  $('#qsTh').onchange=e=>{const t=THEMES[Number(e.target.value)];if(!t||e.target.value==='')return;const f=$('#fQs');f.theme.value=t[0];f.contenu.value=t[1]};
   $('#fQs').onsubmit=e=>{e.preventDefault();keepQs();const E=S.qsE;if(!E.theme.trim())return;
     const row={d:E.d,chantier_id:E.chantier_id,theme:E.theme.trim(),contenu:E.contenu.trim(),anime_par:(E.anime_par||'').trim(),pour:E.pour};
     close();q(E.id?sb.from('quarts_securite').update(row).eq('id',E.id):sb.from('quarts_securite').insert(row),'Quart d\'heure enregistré').catch(()=>{})}}
@@ -465,7 +472,8 @@ document.addEventListener('click',async e=>{
     const png=sigPng();b.disabled=true;const {error}=await sb.rpc('signer_quart',{q:id,sig:png});b.disabled=false;
     if(error){toast('Signature impossible : '+error.message);return}close();toast('Merci, c\'est signé');await load()}
   else if(a==='qsedit'){const x=id?S.qs.find(q=>q.id===id):null;S.qsE=x?{...x,pour:[...(x.pour||[])]}:{id:null,d:today(),chantier_id:null,theme:'',contenu:'',anime_par:monNom(),pour:[]};qsSheet()}
-  else if(a==='qsw'){keepQs();const E=S.qsE;E.pour=!id?[]:E.pour.includes(id)?E.pour.filter(x=>x!==id):[...E.pour,id];qsSheet()}
+  else if(a==='qsw'){keepQs();const E=S.qsE;E.pour=!id?[]:E.pour.includes(id)?E.pour.filter(x=>x!==id):[...E.pour,id];const y=$('#sheet').scrollTop;qsSheet();$('#sheet').scrollTop=y}
+  else if(a==='qsth')qsToggle(Number(b.dataset.i));
   else if(a==='qsdet')await qsDet(id);
   else if(a==='qsdel')sheet(`<h3>Supprimer ce quart d'heure ?</h3><p>Les signatures déjà faites seront supprimées aussi. On ne peut pas revenir en arrière.</p><button class="btn dan" data-act="qsdel2" data-id="${esc(id)}">Supprimer</button><button class="btn" data-act="close">Annuler</button>`);
   else if(a==='qsdel2'){close();await q(sb.from('quarts_securite').delete().eq('id',id),'Quart d\'heure supprimé')}
