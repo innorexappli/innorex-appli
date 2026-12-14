@@ -90,6 +90,13 @@ body.nav-on .nav{display:flex}
 .ck.on{background:var(--ok);border-color:var(--ok)}.ck.on::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .urg{background:var(--or);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;vertical-align:2px}
 .seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--mut)}.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.qsc{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;font-size:15px;line-height:1.45}
+.sig{width:100%;height:170px;border:2px dashed var(--cy);border-radius:12px;background:#fff;touch-action:none;display:block}
+.lu{display:flex;gap:12px;align-items:center;min-height:52px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:700}.lu input{width:26px;min-height:26px;flex:none}
+.qsa{background:var(--card);border:2px solid var(--or);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px}
+.qsa svg{width:34px;height:34px;flex:none;color:var(--or)}.sigimg{height:46px;width:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+.ok{color:var(--ok);font-weight:700}
+textarea{font:inherit;color:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px;width:100%;resize:vertical}
 .login{max-width:420px;margin:28px auto 0;display:grid;gap:12px}
 @media(max-width:600px){table{font-size:13px}.top h1{font-size:30px}}
 </style></head><body>
@@ -121,12 +128,12 @@ const shortD=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'
 const ini=n=>String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 const COLS=['#1E9FC2','#E07A2E','#2E9E6B','#8E5BD6','#D64561','#B8901A','#4A6FA5','#6B7B8C'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const TABS=[['planning','Planning','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['heures','Heures','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['taches','Tâches','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>'],['reglages','Réglages','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
+const TABS=[['planning','Planning','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['heures','Heures','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['taches','Tâches','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>'],['securite','Sécurité','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],['reglages','Réglages','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
 
 const C=window.INNOREX_CONFIG||{};
 const configOk=C.SUPABASE_URL&&!/VOTRE/.test(C.SUPABASE_URL)&&window.supabase;
 const sb=configOk?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
-const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
+const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],qs:[],em:[],tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
 const adm=()=>S.prof&&S.prof.role==='encadrement';
 const chOf=id=>S.ch.find(c=>c.id===id);
 const eqOf=id=>S.eq.find(e=>e.id===id);
@@ -155,6 +162,8 @@ async function load(){
       sb.from('evenements').select('*').gte('d',wk).lte('d',fin).order('d').order('h'),
       adm()?sb.from('profils').select('*').order('cree_le'):Promise.resolve({data:[]}),
       sb.from('taches').select('*').order('cree_le',{ascending:false})]);
+    const qs=await sb.from('quarts_securite').select('*').gte('d',addD(today(),adm()?-120:-21)).order('d',{ascending:false}).order('cree_le',{ascending:false});S.qs=qs.data||[];
+    const qids=S.qs.map(x=>x.id);S.em=qids.length?((await sb.from('emargements').select('qs_id,emp_id,signe_le,lu_compris').in('qs_id',qids)).data||[]):[];
     S.taches=tk.data||[];S.ch=c.data||[];S.plan=pl.data||[];S.hr=h.data||[];S.ev=e.data||[];S.profils=pr.data||[];
   }
   S.loading=false;render();
@@ -225,7 +234,7 @@ function vEquipe(){
   const evTxt=v=>(v.h?hhmm(v.h)+' · ':'')+v.titre+(v.lieu?' — '+v.lieu:'')+who(v);
   const days=JOURS.map((_,i)=>addD(mon,i)).filter(d=>d<=t);
   const fc=chOf(F.ch)||chOf((planOf(F.d,me.id)||{}).chantier_id);
-  let h=carteNotif()+`<section class="band"><h2>Bonjour ${esc(me.nom.split(' ')[0])}</h2><div class="card hero"><div class="gt">${esc(longD(t))}</div>
+  let h=carteNotif()+`<section class="band"><h2>Bonjour ${esc(me.nom.split(' ')[0])}</h2>${qsASigner(me.id)}<div class="card hero"><div class="gt">${esc(longD(t))}</div>
   <div class="plan">${pc?`<i class="dot" style="background:${esc(pc.couleur)}"></i><div><small>Prévu aujourd'hui</small><b>${esc(pc.nom)}</b><small>${esc(pc.adresse||'')}</small></div>`:'<div><small>Prévu aujourd\'hui</small><b>Rien au planning</b></div>'}</div>`;
   const et=evD(t);if(et.length)h+=`<div style="background:#12304f;border-radius:10px;padding:10px 12px"><small style="color:#a9c6da">Événements aujourd'hui</small>${et.map(v=>`<div><b>${esc(evTxt(v))}</b></div>`).join('')}</div>`;
   h+=`<div class="gt" style="color:#fff;font-size:24px">${F.id?'Modifier mes heures':'Mes heures'}</div>
@@ -236,7 +245,7 @@ function vEquipe(){
   <button class="big" data-act="save">${F.id?'Enregistrer la modification':'Enregistrer mes heures'}</button>${F.id?'<button class="link" style="color:#a9c6da" data-act="fnew">Annuler la modification</button>':''}`;
   if(mine.length)h+=`<div><small style="color:#a9c6da">Déjà enregistré aujourd'hui</small>${mine.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #2a4d70"><b>${hhmm(p.h0)} → ${hhmm(p.h1)}</b><button class="link" style="color:#a9c6da;padding:0;min-height:0" data-act="fed" data-id="${esc(p.id)}">Modifier</button></div>`).join('')}</div>`;
   const mesT=S.taches.filter(x=>!x.faite||(x.faite_le&&x.faite_le.slice(0,10)>=addD(t,-7)));
-  h+=`</div></section>`+(mesT.length?`<section class="band"><h2>Mes tâches</h2><div class="card rows">${mesT.map(x=>ligneTache(x,false)).join('')}</div></section>`:'')+formulaires(me.acces_rapport,me.acces_permis);let tot=0;
+  h+=`</div></section>`+(mesT.length?`<section class="band"><h2>Mes tâches</h2><div class="card rows">${mesT.map(x=>ligneTache(x,false)).join('')}</div></section>`:'')+qsMes(me.id)+formulaires(me.acces_rapport,me.acces_permis);let tot=0;
   h+=`<section class="band"><h2>Ma semaine</h2><div class="card rows">${JOURS.map((j,i)=>{const d=addD(mon,i),c=chOf((planOf(d,me.id)||{}).chantier_id),ps=S.hr.filter(p=>p.d===d),m=ps.reduce((s,p)=>s+dur(p),0);tot+=m;
     return `<div class="row${d===t?' today':''}"${d<=t?` data-act="fday" data-d="${d}" style="cursor:pointer"`:''}><span style="width:62px">${j} ${dnum(d)}</span><span class="grow">${c?`<i class="dot" style="vertical-align:-1px;margin:0 6px 0 0;background:${esc(c.couleur)}"></i>${esc(c.nom)}`:'<span class="mut">—</span>'}${evD(d).map(v=>`<br><small style="color:var(--cy);font-weight:700">● ${esc(evTxt(v))}</small>`).join('')}</span><span class="num">${ps.length?ps.map(p=>hhmm(p.h0)+'–'+hhmm(p.h1)).join(' · '):(d<=t?'<span class="mut" style="font-weight:400">à remplir</span>':'')}</span></div>`}).join('')}
   <div class="tot"><span class="mut">Total semaine</span><span class="gt">${fmtH(tot)}</span></div></div></section>`;
@@ -304,6 +313,72 @@ function vReglages(){
   return h;
 }
 
+
+/* ---------- quart d'heure sécurité ---------- */
+const ICS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>';
+const THEMES=[
+ ['Espace confiné','- Jamais d\'entrée sans permis d\'entrer rempli et signé.\n- Détecteur 4 gaz allumé AVANT d\'entrer et porté en permanence : O2, CO, H2S, explosivité.\n- Un surveillant reste à l\'extérieur pendant toute l\'intervention, en contact avec l\'intérieur.\n- Ventiler avant et pendant le travail, surtout avec les résines.\n- Alarme du détecteur = on sort tout de suite, sans discuter.\n- Ne jamais descendre secourir un collègue sans équipement : on alerte les secours (18 / 112).'],
+ ['Résines et produits chimiques','- Lire la fiche de données de sécurité (FDS) et l\'étiquette avant d\'utiliser un produit.\n- Gants nitrile, lunettes et manches longues obligatoires pour mélanger et injecter.\n- Mélanger dans un endroit ventilé, masque à cartouche si odeur forte ou espace fermé.\n- Contact avec la peau : laver à l\'eau et au savon, jamais au solvant.\n- Projection dans les yeux : rincer 15 minutes à l\'eau claire et prévenir le chef.\n- Bidons fermés, étiquetés, déchets et emballages dans le bac prévu.'],
+ ['Injection sous pression','- Avant de commencer : contrôler pompe, flexibles, raccords et packers.\n- Lunettes ou visière obligatoires pendant toute l\'injection.\n- Ne jamais pointer la lance vers quelqu\'un ni la tenir devant son visage.\n- Monter en pression doucement et surveiller le manomètre.\n- Couper la pression et purger AVANT de démonter un raccord ou un packer.\n- Flexible abîmé = on le change, on ne le répare pas au scotch.'],
+ ['Équipements de protection (EPI)','- Casque, chaussures de sécurité et gilet haute visibilité sur tout le chantier.\n- Gants adaptés au travail : manutention, chimique, coupure.\n- Lunettes pour le perçage, le carottage, l\'injection et les produits.\n- Bouchons ou casque antibruit dès que la machine est bruyante.\n- Un EPI abîmé ou perdu : on le signale et on le remplace tout de suite.'],
+ ['Travail en hauteur','- Utiliser une PIRL ou un échafaudage vérifié, pas une échelle comme poste de travail.\n- Garde-corps en place avant de monter, ne jamais les retirer.\n- Harnais attaché à un point d\'ancrage solide quand il n\'y a pas de protection collective.\n- Pas de matériel posé en bord de vide.\n- Trémie ou trou ouvert : on le protège ou on le balise.'],
+ ['Poussières de silice (carottage, perçage, ponçage)','- La poussière de béton abîme les poumons pour toujours.\n- Travailler à l\'eau ou avec un aspirateur branché sur la machine.\n- Masque FFP3 bien ajusté (pas de barbe sous le masque).\n- Ne jamais souffler ou balayer à sec : aspirer.\n- Se laver les mains et le visage avant de manger ou fumer.'],
+ ['Outils électriques','- Vérifier câbles, prises et rallonges avant chaque utilisation.\n- Toujours brancher sur un coffret avec protection différentielle.\n- Débrancher avant de changer un foret, un disque ou une couronne.\n- Tenir la machine à deux mains, couronne ou disque adapté au matériau.\n- Pas de câble dans l\'eau ni dans les zones de passage.'],
+ ['Manutention et gestes','- Plier les jambes, dos droit, charge près du corps.\n- Au-delà de 25 kg ou charge encombrante : à deux ou avec un diable.\n- Regarder le chemin avant de porter : sol dégagé, escaliers, trémies.\n- Sacs et bidons de résine : on ne les lance pas.\n- Douleur au dos ou aux épaules : on le dit tout de suite.'],
+ ['Rangement et chutes de plain-pied','- Un chantier rangé, c\'est moins d\'accidents.\n- Câbles et flexibles rangés le long des murs, pas en travers du passage.\n- Nettoyer les coulures de résine et les flaques tout de suite.\n- Éclairage suffisant dans les sous-sols, fosses et galeries.\n- Fin de journée : matériel rangé, zone balisée.'],
+ ['Coactivité et circulation','- Gilet haute visibilité dans les zones de circulation.\n- Ne jamais passer derrière un engin qui recule ni sous une charge levée.\n- Baliser sa zone de travail.\n- Se présenter au chef de chantier de l\'entreprise principale à l\'arrivée.\n- Respecter le plan de circulation et les accès piétons.'],
+ ['Déplacements et camion','- Ceinture, pas de téléphone en conduisant, respect des vitesses.\n- Matériel et bidons arrimés dans le camion, jamais en vrac dans la cabine.\n- Produits chimiques bien fermés pendant le transport.\n- Partir à l\'heure pour ne pas se presser sur la route.\n- Signaler tout choc ou problème sur le véhicule.'],
+ ['Froid et intempéries','- Plusieurs couches de vêtements, gants et bonnet sous le casque.\n- Boissons chaudes et pauses au chaud régulières.\n- Attention au sol gelé et aux surfaces glissantes.\n- Les résines prennent mal par temps froid : respecter les températures de la fiche technique.\n- Signaler un collègue qui tremble, est confus ou très pâle.'],
+ ['Que faire en cas d\'accident','- Protéger : sécuriser la zone pour éviter un deuxième accident.\n- Alerter : 15 (SAMU), 18 (pompiers) ou 112, avec l\'adresse exacte du chantier.\n- Secourir : seulement si on est formé (SST), sinon rester avec la victime.\n- Prévenir le chef de chantier et l\'encadrement INNOREX tout de suite.\n- Savoir où est la trousse de secours et qui est SST sur le chantier.']
+];
+const qsPour=x=>x.pour&&x.pour.length?x.pour.map(eqOf).filter(Boolean):actEq();
+const qsSig=(q,e)=>S.em.find(m=>m.qs_id===q&&m.emp_id===e);
+const qsInfo=x=>{const c=chOf(x.chantier_id);return esc(longD(x.d))+(c?' · '+esc(c.nom):'')+(x.anime_par?' · animé par '+esc(x.anime_par):'')};
+function qsASigner(me){const t=today();const l=S.qs.filter(x=>x.d<=t&&!qsSig(x.id,me));
+  return l.map(x=>`<button class="qsa" data-act="qsopen" data-id="${esc(x.id)}">${ICS}<span class="grow"><b>Quart d'heure sécurité à signer</b><br><span>${esc(x.theme)}</span><br><small class="mut">${qsInfo(x)}</small></span><span class="btn pri" style="display:grid;place-items:center">Lire et signer</span></button>`).join('')}
+function qsMes(me){const t=today();const l=S.qs.filter(x=>qsSig(x.id,me)||x.d>t).slice(0,6);if(!l.length)return '';
+  return `<section class="band"><h2>Quarts d'heure sécurité</h2><div class="card rows">${l.map(x=>{const m=qsSig(x.id,me);return `<div class="row" data-act="qsopen" data-id="${esc(x.id)}" style="cursor:pointer"><span class="grow"><b>${esc(x.theme)}</b><br><small class="mut">${qsInfo(x)}</small></span>${m?`<small class="ok">Signé le ${esc(shortD(m.signe_le.slice(0,10)))}</small>`:'<small class="mut">À venir</small>'}</div>`}).join('')}</div></section>`}
+function qsOpen(id){const x=S.qs.find(q=>q.id===id);if(!x)return;const me=S.prof.emp_id,m=qsSig(id,me),later=x.d>today();
+  sheet(`<h3>Quart d'heure sécurité</h3><div><b style="font-size:18px">${esc(x.theme)}</b><br><small class="mut">${qsInfo(x)}</small></div><div class="qsc">${esc(x.contenu||'')}</div>
+  ${m?`<p class="ok" style="margin:0">Tu as signé le ${esc(new Date(m.signe_le).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}.</p><button class="btn" data-act="close">Fermer</button>`:
+  later?`<p class="mut" style="margin:0">Tu pourras signer le jour du quart d'heure.</p><button class="btn" data-act="close">Fermer</button>`:
+  `<label class="lu"><input type="checkbox" id="qsLu"> J'ai lu et compris</label><div><small class="mut">Signe avec ton doigt dans le cadre</small><canvas class="sig" id="qsSig"></canvas><button class="link" data-act="sigclr">Effacer ma signature</button></div>
+  <button class="btn pri" data-act="qssign" data-id="${esc(id)}" style="min-height:54px">Je signe</button><button class="btn" data-act="close">Plus tard</button>`}`);
+  if(!m&&!later)initSig()}
+function initSig(){const cv=$('#qsSig');if(!cv)return;const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);
+  const g=cv.getContext('2d');g.scale(k,k);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0A233D';S.sigN=0;let last=null;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);last=pt(e);g.beginPath();g.arc(last[0],last[1],1.2,0,7);g.fillStyle='#0A233D';g.fill();S.sigN++};
+  cv.onpointermove=e=>{if(!last)return;e.preventDefault();const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;S.sigN++};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null}}
+function sigPng(){const cv=$('#qsSig'),o=document.createElement('canvas');o.width=480;o.height=Math.round(480*cv.height/cv.width);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/png')}
+function vSecurite(){const t=today();
+  let h=`<section class="band"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Sécurité</h2><button class="btn pri" data-act="qsedit" data-id="">+ Quart d'heure</button></div>`;
+  h+=S.qs.length?`<div class="card rows">${S.qs.map(x=>{const pr=qsPour(x),n=pr.filter(e=>qsSig(x.id,e.id)).length,inc=x.d<=t&&n<pr.length;
+    return `<div class="row" data-act="qsdet" data-id="${esc(x.id)}" style="cursor:pointer"><span class="grow"><b>${esc(x.theme)}</b><br><small class="mut">${qsInfo(x)}</small></span><span class="num ${x.d>t?'mut':inc?'over':'ok'}">${x.d>t?'à venir':n+' / '+pr.length+' signés'}</span></div>`}).join('')}</div>`
+    :`<div class="card"><p class="mut" style="margin:0">Aucun quart d'heure sécurité pour l'instant. Crée le premier avec le bouton « + Quart d'heure ».</p></div>`;
+  return h+`<p class="mut" style="font-size:13px">Les gars voient le quart d'heure sur leur écran, cochent « J'ai lu et compris » et signent au doigt. Le récapitulatif avec les signatures part dans le rapport du vendredi.</p></section>`}
+function keepQs(){const f=$('#fQs');if(!f)return;const E=S.qsE;E.d=f.d.value;E.chantier_id=f.ch.value||null;E.theme=f.theme.value;E.contenu=f.contenu.value;E.anime_par=f.anime.value}
+function qsSheet(){const E=S.qsE;
+  sheet(`<h3>${E.id?'Modifier le quart d\'heure':'Nouveau quart d\'heure sécurité'}</h3><form id="fQs" style="display:grid;gap:10px">
+  <div class="g2"><label class="f">Date<input type="date" name="d" required value="${esc(E.d)}"></label><label class="f">Chantier<select name="ch"><option value="">Tous / dépôt</option>${actCh().map(c=>`<option value="${esc(c.id)}"${c.id===E.chantier_id?' selected':''}>${esc(c.nom)}</option>`).join('')}</select></label></div>
+  <label class="f">Thème tout prêt<select id="qsTh"><option value="">Choisir un thème INNOREX…</option>${THEMES.map((t,i)=>`<option value="${i}"${t[0]===E.theme?' selected':''}>${esc(t[0])}</option>`).join('')}</select></label>
+  <label class="f">Thème<input name="theme" required maxlength="100" value="${esc(E.theme)}" placeholder="Ou écris ton propre thème"></label>
+  <label class="f">Ce qu'on dit aux gars<textarea name="contenu" rows="9" maxlength="3000">${esc(E.contenu)}</textarea></label>
+  <label class="f">Animé par<input name="anime" maxlength="60" value="${esc(E.anime_par)}"></label>
+  <div><label class="f">Qui doit signer</label><div class="chips" style="margin-top:6px"><button type="button" class="opt${!E.pour.length?' on':''}" data-act="qsw" data-id="">Toute l'équipe</button>${actEq().map(e=>`<button type="button" class="opt${E.pour.includes(e.id)?' on':''}" data-act="qsw" data-id="${esc(e.id)}">${esc(e.nom)}</button>`).join('')}</div></div>
+  <button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="close">Annuler</button></form>`);
+  $('#qsTh').onchange=e=>{const t=THEMES[Number(e.target.value)];if(!t||e.target.value==='')return;const f=$('#fQs');f.theme.value=t[0];f.contenu.value=t[1]};
+  $('#fQs').onsubmit=e=>{e.preventDefault();keepQs();const E=S.qsE;if(!E.theme.trim())return;
+    const row={d:E.d,chantier_id:E.chantier_id,theme:E.theme.trim(),contenu:E.contenu.trim(),anime_par:(E.anime_par||'').trim(),pour:E.pour};
+    close();q(E.id?sb.from('quarts_securite').update(row).eq('id',E.id):sb.from('quarts_securite').insert(row),'Quart d\'heure enregistré').catch(()=>{})}}
+async function qsDet(id){const x=S.qs.find(q=>q.id===id);if(!x)return;
+  const {data,error}=await sb.from('emargements').select('*').eq('qs_id',id);if(error){toast('Erreur : '+error.message);return}
+  const sig=e=>(data||[]).find(m=>m.emp_id===e);const pr=qsPour(x);const extra=(data||[]).filter(m=>!pr.some(e=>e.id===m.emp_id)).map(m=>eqOf(m.emp_id)).filter(Boolean);
+  const n=(data||[]).length;
+  sheet(`<h3>${esc(x.theme)}</h3><small class="mut">${qsInfo(x)}</small><div class="qsc">${esc(x.contenu||'')}</div>
+  <div><b>Émargement : ${n} / ${pr.length}</b><div class="rows">${[...pr,...extra].map(e=>{const m=sig(e.id);return `<div class="row"><span class="grow"><b>${esc(e.nom)}</b><br>${m?`<small class="ok">Lu et compris · ${esc(new Date(m.signe_le).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>`:`<small class="${x.d<=today()?'over':'mut'}">Pas encore signé</small>`}</span>${m&&/^data:image\/png;base64,/.test(m.signature)?`<img class="sigimg" alt="Signature de ${esc(e.nom)}" src="${esc(m.signature)}">`:''}</div>`}).join('')}</div></div>
+  ${n?'<p class="mut" style="font-size:13px;margin:0">Déjà signé : le contenu ne peut plus être modifié.</p>':`<button class="btn" data-act="qsedit" data-id="${esc(id)}">Modifier</button>`}<button class="btn dan" data-act="qsdel" data-id="${esc(id)}">Supprimer</button><button class="btn" data-act="close">Fermer</button>`)}
 function render(){
   const logged=!!S.user,active=logged&&S.prof&&S.prof.role!=='en_attente';
   $('#role').textContent=logged?(adm()?'Encadrement':active?'Équipe':'En attente'):'';
@@ -312,7 +387,7 @@ function render(){
   $('#nav').innerHTML=adm()?TABS.map(([k,l,ic])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</button>`).join(''):'';
   if(S.mode==='nouveaumdp'||!logged){$('#app').innerHTML=vLogin();return}
   if(S.loading)return;
-  $('#app').innerHTML=!active?vAttente():adm()?{planning:vPlanning,heures:vHeures,taches:vTaches,reglages:vReglages}[S.tab]():vEquipe();
+  $('#app').innerHTML=!active?vAttente():adm()?{planning:vPlanning,heures:vHeures,taches:vTaches,securite:vSecurite,reglages:vReglages}[S.tab]():vEquipe();
 }
 
 /* ---------- feuilles ---------- */
@@ -384,6 +459,16 @@ document.addEventListener('click',async e=>{
   else if(a==='edit')editSheet(id);
   else if(a==='del'){close();await q(sb.from('heures').delete().eq('id',id),'Supprimé')}
   else if(a==='tf'){S.tf=b.dataset.f;render()}
+  else if(a==='qsopen')qsOpen(id);
+  else if(a==='sigclr'){const cv=$('#qsSig');if(cv){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);S.sigN=0}}
+  else if(a==='qssign'){if(!$('#qsLu').checked){toast('Coche « J\'ai lu et compris ».');return}if((S.sigN||0)<8){toast('Signe avec ton doigt dans le cadre.');return}
+    const png=sigPng();b.disabled=true;const {error}=await sb.rpc('signer_quart',{q:id,sig:png});b.disabled=false;
+    if(error){toast('Signature impossible : '+error.message);return}close();toast('Merci, c\'est signé');await load()}
+  else if(a==='qsedit'){const x=id?S.qs.find(q=>q.id===id):null;S.qsE=x?{...x,pour:[...(x.pour||[])]}:{id:null,d:today(),chantier_id:null,theme:'',contenu:'',anime_par:monNom(),pour:[]};qsSheet()}
+  else if(a==='qsw'){keepQs();const E=S.qsE;E.pour=!id?[]:E.pour.includes(id)?E.pour.filter(x=>x!==id):[...E.pour,id];qsSheet()}
+  else if(a==='qsdet')await qsDet(id);
+  else if(a==='qsdel')sheet(`<h3>Supprimer ce quart d'heure ?</h3><p>Les signatures déjà faites seront supprimées aussi. On ne peut pas revenir en arrière.</p><button class="btn dan" data-act="qsdel2" data-id="${esc(id)}">Supprimer</button><button class="btn" data-act="close">Annuler</button>`);
+  else if(a==='qsdel2'){close();await q(sb.from('quarts_securite').delete().eq('id',id),'Quart d\'heure supprimé')}
   else if(a==='tkedit')tkSheet(id);
   else if(a==='tk'){const t=S.taches.find(x=>x.id===id);if(t)await q(sb.rpc('marquer_tache',{t:id,fait:!t.faite}),t.faite?'Tâche remise à faire':'Bien joué, tâche faite')}
   else if(a==='tkdel'){close();await q(sb.from('taches').delete().eq('id',id),'Tâche supprimée')}
