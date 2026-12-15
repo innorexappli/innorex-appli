@@ -377,7 +377,7 @@ function foTableau(){
   const cell=(e,n)=>{const l=S.fo.filter(x=>x.emp_id===e.id&&x.intitule===n).sort((a,b)=>String(b.expire||'9').localeCompare(String(a.expire||'9')));const x=l[0];
     if(!x)return `<td><button data-act="fonew" data-e="${esc(e.id)}" data-n="${esc(n)}" aria-label="Ajouter ${esc(n)} pour ${esc(e.nom)}"><span class="mut">—</span></button></td>`;
     const st=foEtat(x);return `<td class="c${st[2]}"><button data-act="foedit" data-id="${esc(x.id)}" aria-label="${esc(e.nom)}, ${esc(n)} : ${esc(st[1])}"><span class="${st[0]}">${x.expire?esc(frD(x.expire)):'Valable'}</span><small class="${st[0]}">${x.expire?esc(st[1]):'sans expiration'}</small></button></td>`};
-  return `<div class="mxw"><table class="mx"><thead><tr><th class="pn" scope="col">Personne</th>${noms.map(n=>`<th scope="col"><div>${esc(n)}</div></th>`).join('')}</tr></thead><tbody>${gens.map(e=>`<tr><th class="pn" scope="row">${esc(e.nom)}${e.pointe===false?'<small class="mut">Encadrement</small>':''}</th>${noms.map(n=>cell(e,n)).join('')}</tr>`).join('')}</tbody></table></div>`}
+  return `<div class="mxw"><table class="mx"><thead><tr><th class="pn" scope="col">Personne</th>${noms.map(n=>`<th scope="col"><div>${esc(n)}</div></th>`).join('')}</tr></thead><tbody>${gens.map(e=>`<tr><th class="pn" scope="row">${esc(e.nom)}${e.pointe===false&&e.poste?`<small class="mut">${esc(e.poste)}</small>`:''}</th>${noms.map(n=>cell(e,n)).join('')}</tr>`).join('')}</tbody></table></div>`}
 const foExp=(d,y)=>{if(!d||!y)return '';const x=parse(d);x.setFullYear(x.getFullYear()+Number(y));return ymd(x)};
 function foSheet(x){const E=x||{id:null,emp_id:S.foEmp||'',intitule:'',realisee:today(),expire:'',organisme:'',remarque:''};
   const known=FORMS.findIndex(f=>f[0]===E.intitule);
