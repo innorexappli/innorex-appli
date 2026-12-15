@@ -371,7 +371,7 @@ function vFormations(seg){
    :`<div class="card"><p class="mut" style="margin:0">Aucune formation enregistrée${S.foEmp?' pour cette personne':''}. Ajoute-en une avec « + Formation ».</p></div>`;
   return h+`<p class="mut" style="font-size:13px">Visible uniquement par l'encadrement. Les durées de validité proposées sont indicatives : vérifie-les sur l'attestation de formation.</p></section>`}
 function foTableau(){
-  const gens=S.eq.filter(e=>(e.actif||S.fo.some(x=>x.emp_id===e.id))&&(!S.foEmp||e.id===S.foEmp)).sort((a,b)=>(a.pointe===false)-(b.pointe===false)||a.nom.localeCompare(b.nom));
+  const gens=S.eq.filter(e=>(e.actif||S.fo.some(x=>x.emp_id===e.id))&&(!S.foEmp||e.id===S.foEmp)).sort((a,b)=>(a.poste==='Encadrement')-(b.poste==='Encadrement')||(a.pointe===false)-(b.pointe===false)||a.nom.localeCompare(b.nom));
   const noms=[...new Set(S.fo.filter(x=>eqOf(x.emp_id)).map(x=>x.intitule))].sort((a,b)=>{const ia=FORMS.findIndex(f=>f[0]===a),ib=FORMS.findIndex(f=>f[0]===b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
   if(!noms.length)return `<div class="card"><p class="mut" style="margin:0">Aucune formation enregistrée. Ajoute-en une avec « + Formation ».</p></div>`;
   const cell=(e,n)=>{const l=S.fo.filter(x=>x.emp_id===e.id&&x.intitule===n).sort((a,b)=>String(b.expire||'9').localeCompare(String(a.expire||'9')));const x=l[0];
