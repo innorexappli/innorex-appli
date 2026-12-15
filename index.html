@@ -95,7 +95,7 @@ body.nav-on .nav{display:flex}
 .lu{display:flex;gap:12px;align-items:center;min-height:52px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:700}.lu input{width:26px;min-height:26px;flex:none}
 .qsa{background:var(--card);border:2px solid var(--or);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px}
 .qsa svg{width:34px;height:34px;flex:none;color:var(--or)}.sigimg{height:46px;width:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
-.ok{color:var(--ok);font-weight:700}
+.ok{color:var(--ok);font-weight:700}.bient{color:#B7791F;font-weight:700}.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:700;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}.stat{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.stat span{flex:1;min-width:92px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px}.stat b{display:block;font-size:22px}
 textarea{font:inherit;color:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px;width:100%;resize:vertical}
 .login{max-width:420px;margin:28px auto 0;display:grid;gap:12px}
 @media(max-width:600px){table{font-size:13px}.top h1{font-size:30px}}
@@ -133,7 +133,7 @@ const TABS=[['planning','Planning','<rect x="3" y="5" width="18" height="16" rx=
 const C=window.INNOREX_CONFIG||{};
 const configOk=C.SUPABASE_URL&&!/VOTRE/.test(C.SUPABASE_URL)&&window.supabase;
 const sb=configOk?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
-const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],qs:[],em:[],tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
+const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],qs:[],em:[],fo:[],secTab:'qs',foEmp:'',tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
 const adm=()=>S.prof&&S.prof.role==='encadrement';
 const chOf=id=>S.ch.find(c=>c.id===id);
 const eqOf=id=>S.eq.find(e=>e.id===id);
@@ -164,6 +164,7 @@ async function load(){
       sb.from('taches').select('*').order('cree_le',{ascending:false})]);
     const qs=await sb.from('quarts_securite').select('*').gte('d',addD(today(),adm()?-120:-21)).order('d',{ascending:false}).order('cree_le',{ascending:false});S.qs=qs.data||[];
     const qids=S.qs.map(x=>x.id);S.em=qids.length?((await sb.from('emargements').select('qs_id,emp_id,signe_le,lu_compris').in('qs_id',qids)).data||[]):[];
+    if(adm()){const fo=await sb.from('formations').select('*').order('expire',{ascending:true,nullsFirst:false});S.fo=fo.data||[]}else S.fo=[];
     S.taches=tk.data||[];S.ch=c.data||[];S.plan=pl.data||[];S.hr=h.data||[];S.ev=e.data||[];S.profils=pr.data||[];
   }
   S.loading=false;render();
@@ -352,8 +353,43 @@ function initSig(){const cv=$('#qsSig');if(!cv)return;const r=cv.getBoundingClie
   cv.onpointermove=e=>{if(!last)return;e.preventDefault();const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;S.sigN++};
   cv.onpointerup=cv.onpointercancel=()=>{last=null}}
 function sigPng(){const cv=$('#qsSig'),o=document.createElement('canvas');o.width=480;o.height=Math.round(480*cv.height/cv.width);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+/* ---------- formations (encadrement uniquement) ---------- */
+const FORMS=[['SST (sauveteur secouriste du travail)',2],['CATEC (espace confiné)',3],['AIPR (réseaux)',5],['Habilitation électrique',3],['Travail en hauteur / port du harnais',3],['Montage et utilisation d\'échafaudage',5],['CACES R486 (nacelle)',5],['CACES R482 (engins de chantier)',10],['CACES R489 (chariot élévateur)',5],['Amiante sous-section 4',3],['Gestes et postures (PRAP)',2],['Produits chimiques / résines',0],['Incendie / extincteur',1]];
+const foEtat=x=>{const t=today();if(!x.expire)return ['ok','Sans expiration',3];if(x.expire<t)return ['over','Expirée',0];const j=Math.round((parse(x.expire)-parse(t))/864e5);return j<=60?['bient','Expire dans '+j+' j',1]:['ok','À jour',2]};
+const foAlerte=()=>S.fo.filter(x=>eqOf(x.emp_id)&&foEtat(x)[2]<2).length;
+const frD=s=>s?parse(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+function vFormations(seg){
+  const l=S.fo.filter(x=>eqOf(x.emp_id)&&(!S.foEmp||x.emp_id===S.foEmp)).sort((a,b)=>foEtat(a)[2]-foEtat(b)[2]||String(a.expire||'9').localeCompare(String(b.expire||'9')));
+  const n=k=>l.filter(x=>foEtat(x)[2]===k).length;
+  let h=`<section class="band">${seg}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Formations</h2><button class="btn pri" data-act="foedit" data-id="">+ Formation</button></div>
+  <div class="stat"><span><b class="over">${n(0)}</b>expirées</span><span><b class="bient">${n(1)}</b>expirent sous 60 j</span><span><b class="ok">${n(2)+n(3)}</b>à jour</span></div>
+  <label class="f" style="margin-bottom:12px">Personne<select id="foEmp"><option value="">Toute l'équipe</option>${S.eq.filter(e=>S.fo.some(x=>x.emp_id===e.id)||e.actif).map(e=>`<option value="${esc(e.id)}"${e.id===S.foEmp?' selected':''}>${esc(e.nom)}</option>`).join('')}</select></label>`;
+  h+=l.length?`<div class="card rows">${l.map(x=>{const e=eqOf(x.emp_id),st=foEtat(x);return `<div class="row" data-act="foedit" data-id="${esc(x.id)}" style="cursor:pointer;align-items:flex-start"><span class="grow"><b>${esc(e.nom)}</b><br><span>${esc(x.intitule)}</span><br><small class="mut">Réalisée le ${esc(frD(x.realisee))} · ${x.expire?'expire le '+esc(frD(x.expire)):'pas d\'expiration'}${x.organisme?' · '+esc(x.organisme):''}</small></span><span class="${st[0]}" style="font-size:13px;text-align:right;min-width:84px">${esc(st[1])}</span></div>`}).join('')}</div>`
+   :`<div class="card"><p class="mut" style="margin:0">Aucune formation enregistrée${S.foEmp?' pour cette personne':''}. Ajoute-en une avec « + Formation ».</p></div>`;
+  return h+`<p class="mut" style="font-size:13px">Visible uniquement par l'encadrement. Les durées de validité proposées sont indicatives : vérifie-les sur l'attestation de formation.</p></section>`}
+const foExp=(d,y)=>{if(!d||!y)return '';const x=parse(d);x.setFullYear(x.getFullYear()+Number(y));return ymd(x)};
+function foSheet(x){const E=x||{id:null,emp_id:S.foEmp||'',intitule:'',realisee:today(),expire:'',organisme:'',remarque:''};
+  const known=FORMS.findIndex(f=>f[0]===E.intitule);
+  sheet(`<h3>${E.id?'Modifier la formation':'Nouvelle formation'}</h3><form id="fFo" style="display:grid;gap:10px">
+  <label class="f">Personne<select name="emp" required><option value="">Choisir…</option>${S.eq.filter(e=>e.actif||e.id===E.emp_id).map(e=>`<option value="${esc(e.id)}"${e.id===E.emp_id?' selected':''}>${esc(e.nom)}</option>`).join('')}</select></label>
+  <label class="f">Formation<select name="type"><option value="">Autre (écrire ci-dessous)</option>${FORMS.map((f,i)=>`<option value="${i}"${i===known?' selected':''}>${esc(f[0])}</option>`).join('')}</select></label>
+  <label class="f">Intitulé<input name="intitule" required maxlength="120" value="${esc(E.intitule)}"></label>
+  <div class="g2"><label class="f">Réalisée le<input type="date" name="realisee" required value="${esc(E.realisee)}"></label><label class="f">Validité (années)<input type="number" name="ans" min="0" max="20" step="1" value="${known>=0&&FORMS[known][1]?FORMS[known][1]:''}" placeholder="—"></label></div>
+  <label class="f">Expire le<input type="date" name="expire" value="${esc(E.expire||'')}"><small class="mut">Laisse vide si la formation n'expire pas.</small></label>
+  <label class="f">Organisme<input name="organisme" maxlength="80" value="${esc(E.organisme||'')}"></label>
+  <label class="f">Remarque<input name="remarque" maxlength="200" value="${esc(E.remarque||'')}"></label>
+  <button class="btn pri">Enregistrer</button>${E.id?`<button type="button" class="btn dan" data-act="fodel" data-id="${esc(E.id)}">Supprimer</button>`:''}<button type="button" class="btn" data-act="close">Annuler</button></form>`);
+  const f=$('#fFo'),maj=()=>{const v=foExp(f.realisee.value,f.ans.value);if(v)f.expire.value=v};
+  f.type.onchange=()=>{const k=FORMS[Number(f.type.value)];if(f.type.value===''||!k){return}f.intitule.value=k[0];f.ans.value=k[1]||'';if(k[1])maj();else f.expire.value=''};
+  f.realisee.onchange=maj;f.ans.oninput=maj;
+  f.onsubmit=e=>{e.preventDefault();if(f.expire.value&&f.expire.value<f.realisee.value){toast('La date d\'expiration est avant la date de réalisation.');return}
+    const row={emp_id:f.emp.value,intitule:f.intitule.value.trim(),realisee:f.realisee.value,expire:f.expire.value||null,organisme:f.organisme.value.trim(),remarque:f.remarque.value.trim()};
+    if(!row.emp_id||!row.intitule)return;close();q(E.id?sb.from('formations').update(row).eq('id',E.id):sb.from('formations').insert(row),'Formation enregistrée').catch(()=>{})}}
 function vSecurite(){const t=today();
-  let h=`<section class="band"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Sécurité</h2><button class="btn pri" data-act="qsedit" data-id="">+ Quart d'heure</button></div>`;
+  const seg=`<div class="seg" role="tablist"><button class="${S.secTab==='qs'?'on':''}" data-act="sect" data-t="qs" aria-pressed="${S.secTab==='qs'}">Quarts d'heure</button><button class="${S.secTab==='fo'?'on':''}" data-act="sect" data-t="fo" aria-pressed="${S.secTab==='fo'}">Formations${foAlerte()?` <span class="over">(${foAlerte()})</span>`:''}</button></div>`;
+  if(S.secTab==='fo')return vFormations(seg);
+  let h=`<section class="band">${seg}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Sécurité</h2><button class="btn pri" data-act="qsedit" data-id="">+ Quart d'heure</button></div>`;
   h+=S.qs.length?`<div class="card rows">${S.qs.map(x=>{const pr=qsPour(x),n=pr.filter(e=>qsSig(x.id,e.id)).length,inc=x.d<=t&&n<pr.length;
     return `<div class="row" data-act="qsdet" data-id="${esc(x.id)}" style="cursor:pointer"><span class="grow"><b>${esc(x.theme)}</b><br><small class="mut">${qsInfo(x)}</small></span><span class="num ${x.d>t?'mut':inc?'over':'ok'}">${x.d>t?'à venir':n+' / '+pr.length+' signés'}</span></div>`}).join('')}</div>`
     :`<div class="card"><p class="mut" style="margin:0">Aucun quart d'heure sécurité pour l'instant. Crée le premier avec le bouton « + Quart d'heure ».</p></div>`;
@@ -428,6 +464,7 @@ function evSheet(){
 function keepEv(){const f=$('#fEv');if(!f)return;const E=S.evE;E.titre=f.titre.value;E.d=f.d.value;E.h=f.h.value;E.lieu=f.lieu.value;E.prive=f.prive.checked}
 
 /* ---------- actions ---------- */
+document.addEventListener('change',e=>{if(e.target.id==='foEmp'){S.foEmp=e.target.value;render()}});
 document.addEventListener('change',e=>{const F=S.f;if(!F)return;const v=e.target.value;
   if(e.target.id==='fH0')F.h0=v;else if(e.target.id==='fH1')F.h1=v;
   else if(e.target.id==='fD'){const ex=S.hr.find(p=>p.d===v);S.f=ex?{d:v,id:ex.id,h0:hhmm(ex.h0),h1:hhmm(ex.h1),pause:ex.pause||0,ch:ex.chantier_id}:{...newF(v)};render()}});
@@ -467,6 +504,10 @@ document.addEventListener('click',async e=>{
   else if(a==='del'){close();await q(sb.from('heures').delete().eq('id',id),'Supprimé')}
   else if(a==='tf'){S.tf=b.dataset.f;render()}
   else if(a==='qsopen')qsOpen(id);
+  else if(a==='sect'){S.secTab=b.dataset.t;render()}
+  else if(a==='foedit'){foSheet(id?S.fo.find(x=>x.id===id):null)}
+  else if(a==='fodel')sheet(`<h3>Supprimer cette formation ?</h3><p>On ne peut pas revenir en arrière.</p><button class="btn dan" data-act="fodel2" data-id="${esc(id)}">Supprimer</button><button class="btn" data-act="close">Annuler</button>`);
+  else if(a==='fodel2'){close();await q(sb.from('formations').delete().eq('id',id),'Formation supprimée')}
   else if(a==='sigclr'){const cv=$('#qsSig');if(cv){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);S.sigN=0}}
   else if(a==='qssign'){if(!$('#qsLu').checked){toast('Coche « J\'ai lu et compris ».');return}if((S.sigN||0)<8){toast('Signe avec ton doigt dans le cadre.');return}
     const png=sigPng();b.disabled=true;const {error}=await sb.rpc('signer_quart',{q:id,sig:png});b.disabled=false;
