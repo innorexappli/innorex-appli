@@ -95,7 +95,7 @@ body.nav-on .nav{display:flex}
 .lu{display:flex;gap:12px;align-items:center;min-height:52px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:700}.lu input{width:26px;min-height:26px;flex:none}
 .qsa{background:var(--card);border:2px solid var(--or);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px}
 .qsa svg{width:34px;height:34px;flex:none;color:var(--or)}.sigimg{height:46px;width:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
-.ok{color:var(--ok);font-weight:700}.bient{color:#B7791F;font-weight:700}.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:700;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}.stat{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.stat span{flex:1;min-width:92px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px}.stat b{display:block;font-size:22px}
+.ok{color:var(--ok);font-weight:700}.bient{color:#B7791F;font-weight:700}.mxw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}.mx{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}.mx th,.mx td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}.mx thead th{background:var(--soft);font-weight:700;padding:8px 6px;line-height:1.2;font-size:12px;white-space:normal}.mx thead th div{width:104px;margin:0 auto;overflow-wrap:anywhere}.mx td{min-width:116px}.mx .pn{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;padding:8px 10px;min-width:118px;font-weight:700}.mx thead .pn{background:var(--soft);z-index:2}.mx td button{width:100%;min-height:52px;border:0;background:transparent;font:inherit;color:inherit;padding:6px 4px;line-height:1.25}.mx td.c0 button{background:#E07A2E1f}.mx td.c1 button{background:#B7791F1a}.mx td.c2 button,.mx td.c3 button{background:#2E9E6B14}.mx small{display:block;font-weight:400;font-size:11px}.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:700;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}.stat{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.stat span{flex:1;min-width:92px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px}.stat b{display:block;font-size:22px}
 textarea{font:inherit;color:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px;width:100%;resize:vertical}
 .login{max-width:420px;margin:28px auto 0;display:grid;gap:12px}
 @media(max-width:600px){table{font-size:13px}.top h1{font-size:30px}}
@@ -133,7 +133,7 @@ const TABS=[['planning','Planning','<rect x="3" y="5" width="18" height="16" rx=
 const C=window.INNOREX_CONFIG||{};
 const configOk=C.SUPABASE_URL&&!/VOTRE/.test(C.SUPABASE_URL)&&window.supabase;
 const sb=configOk?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
-const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],qs:[],em:[],fo:[],secTab:'qs',foEmp:'',tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
+const S={user:null,prof:null,mode:'login',eq:[],ch:[],plan:[],hr:[],ev:[],profils:[],taches:[],qs:[],em:[],fo:[],secTab:'qs',foEmp:'',foVue:'liste',tf:'afaire',week:monday(today()),tab:ls.get('inx_tab')||'planning',f:null,loading:true};
 const adm=()=>S.prof&&S.prof.role==='encadrement';
 const chOf=id=>S.ch.find(c=>c.id===id);
 const eqOf=id=>S.eq.find(e=>e.id===id);
@@ -365,9 +365,19 @@ function vFormations(seg){
   let h=`<section class="band">${seg}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Formations</h2><button class="btn pri" data-act="foedit" data-id="">+ Formation</button></div>
   <div class="stat"><span><b class="over">${n(0)}</b>expirées</span><span><b class="bient">${n(1)}</b>expirent sous 60 j</span><span><b class="ok">${n(2)+n(3)}</b>à jour</span></div>
   <label class="f" style="margin-bottom:12px">Personne<select id="foEmp"><option value="">Toute l'équipe</option>${S.eq.filter(e=>S.fo.some(x=>x.emp_id===e.id)||e.actif).map(e=>`<option value="${esc(e.id)}"${e.id===S.foEmp?' selected':''}>${esc(e.nom)}</option>`).join('')}</select></label>`;
+  h+=`<div class="seg" style="margin-bottom:12px"><button class="${S.foVue==='liste'?'on':''}" data-act="fovue" data-v="liste" aria-pressed="${S.foVue==='liste'}">Liste</button><button class="${S.foVue==='tableau'?'on':''}" data-act="fovue" data-v="tableau" aria-pressed="${S.foVue==='tableau'}">Tableau</button></div>`;
+  if(S.foVue==='tableau')return h+foTableau()+`<p class="mut" style="font-size:13px">Touche une case pour la modifier, ou une case vide pour ajouter la formation. Visible uniquement par l'encadrement.</p></section>`;
   h+=l.length?`<div class="card rows">${l.map(x=>{const e=eqOf(x.emp_id),st=foEtat(x);return `<div class="row" data-act="foedit" data-id="${esc(x.id)}" style="cursor:pointer;align-items:flex-start"><span class="grow"><b>${esc(e.nom)}</b><br><span>${esc(x.intitule)}</span><br><small class="mut">Réalisée le ${esc(frD(x.realisee))} · ${x.expire?'expire le '+esc(frD(x.expire)):'pas d\'expiration'}${x.organisme?' · '+esc(x.organisme):''}</small></span><span class="${st[0]}" style="font-size:13px;text-align:right;min-width:84px">${esc(st[1])}</span></div>`}).join('')}</div>`
    :`<div class="card"><p class="mut" style="margin:0">Aucune formation enregistrée${S.foEmp?' pour cette personne':''}. Ajoute-en une avec « + Formation ».</p></div>`;
   return h+`<p class="mut" style="font-size:13px">Visible uniquement par l'encadrement. Les durées de validité proposées sont indicatives : vérifie-les sur l'attestation de formation.</p></section>`}
+function foTableau(){
+  const gens=S.eq.filter(e=>(e.actif||S.fo.some(x=>x.emp_id===e.id))&&(!S.foEmp||e.id===S.foEmp)).sort((a,b)=>(a.pointe===false)-(b.pointe===false)||a.nom.localeCompare(b.nom));
+  const noms=[...new Set(S.fo.filter(x=>eqOf(x.emp_id)).map(x=>x.intitule))].sort((a,b)=>{const ia=FORMS.findIndex(f=>f[0]===a),ib=FORMS.findIndex(f=>f[0]===b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  if(!noms.length)return `<div class="card"><p class="mut" style="margin:0">Aucune formation enregistrée. Ajoute-en une avec « + Formation ».</p></div>`;
+  const cell=(e,n)=>{const l=S.fo.filter(x=>x.emp_id===e.id&&x.intitule===n).sort((a,b)=>String(b.expire||'9').localeCompare(String(a.expire||'9')));const x=l[0];
+    if(!x)return `<td><button data-act="fonew" data-e="${esc(e.id)}" data-n="${esc(n)}" aria-label="Ajouter ${esc(n)} pour ${esc(e.nom)}"><span class="mut">—</span></button></td>`;
+    const st=foEtat(x);return `<td class="c${st[2]}"><button data-act="foedit" data-id="${esc(x.id)}" aria-label="${esc(e.nom)}, ${esc(n)} : ${esc(st[1])}"><span class="${st[0]}">${x.expire?esc(frD(x.expire)):'Valable'}</span><small class="${st[0]}">${x.expire?esc(st[1]):'sans expiration'}</small></button></td>`};
+  return `<div class="mxw"><table class="mx"><thead><tr><th class="pn" scope="col">Personne</th>${noms.map(n=>`<th scope="col"><div>${esc(n)}</div></th>`).join('')}</tr></thead><tbody>${gens.map(e=>`<tr><th class="pn" scope="row">${esc(e.nom)}${e.pointe===false?'<small class="mut">Encadrement</small>':''}</th>${noms.map(n=>cell(e,n)).join('')}</tr>`).join('')}</tbody></table></div>`}
 const foExp=(d,y)=>{if(!d||!y)return '';const x=parse(d);x.setFullYear(x.getFullYear()+Number(y));return ymd(x)};
 function foSheet(x){const E=x||{id:null,emp_id:S.foEmp||'',intitule:'',realisee:today(),expire:'',organisme:'',remarque:''};
   const known=FORMS.findIndex(f=>f[0]===E.intitule);
@@ -506,6 +516,8 @@ document.addEventListener('click',async e=>{
   else if(a==='qsopen')qsOpen(id);
   else if(a==='sect'){S.secTab=b.dataset.t;render()}
   else if(a==='foedit'){foSheet(id?S.fo.find(x=>x.id===id):null)}
+  else if(a==='fovue'){S.foVue=b.dataset.v;render()}
+  else if(a==='fonew'){{const k=FORMS.find(f=>f[0]===b.dataset.n);foSheet({id:null,emp_id:b.dataset.e,intitule:b.dataset.n,realisee:today(),expire:k&&k[1]?foExp(today(),k[1]):'',organisme:'',remarque:''})}}
   else if(a==='fodel')sheet(`<h3>Supprimer cette formation ?</h3><p>On ne peut pas revenir en arrière.</p><button class="btn dan" data-act="fodel2" data-id="${esc(id)}">Supprimer</button><button class="btn" data-act="close">Annuler</button>`);
   else if(a==='fodel2'){close();await q(sb.from('formations').delete().eq('id',id),'Formation supprimée')}
   else if(a==='sigclr'){const cv=$('#qsSig');if(cv){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);S.sigN=0}}
