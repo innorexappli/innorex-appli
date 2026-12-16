@@ -168,7 +168,7 @@ async function load(){
     S.taches=tk.data||[];S.ch=c.data||[];S.plan=pl.data||[];S.hr=h.data||[];S.ev=e.data||[];S.profils=pr.data||[];
   }
   S.loading=false;render();
-  if(!S.notif){await etatNotif();render()}
+  if(!S.notif){await etatNotif();render();verifNotif()}
 }
 
 /* ---------- écrans ---------- */
@@ -209,12 +209,18 @@ const installee=()=>window.navigator.standalone===true||matchMedia('(display-mod
 const iOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
 async function etatNotif(){S.notif='?';try{if(!pushOk()){S.notif=iOS()&&!installee()?'installer':'non';return}const r=await navigator.serviceWorker.register('sw.js');const sub=await r.pushManager.getSubscription();S.notif=sub&&Notification.permission==='granted'?'ok':(Notification.permission==='denied'?'refuse':'off')}catch(e){S.notif='non'}}
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const memeCle=(sub,cle)=>{try{const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(cle);return a.length===b.length&&a.every((x,i)=>x===b[i])}catch(e){return false}};
+async function abonner(cle){const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  let sub=await r.pushManager.getSubscription();
+  if(sub&&!memeCle(sub,cle)){const old=sub.endpoint;await sub.unsubscribe();sub=null;await sb.from('abonnements_push').delete().eq('endpoint',old)}
+  if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(cle)});
+  const j=sub.toJSON();const {error:e2}=await sb.from('abonnements_push').upsert({endpoint:j.endpoint,user_id:S.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth});if(e2)throw e2}
+/* Si le téléphone est déjà abonné, vérifie en silence qu'il utilise la bonne clé (et se réabonne sinon). */
+async function verifNotif(){try{if(S.notif!=='ok'||Notification.permission!=='granted')return;const {data}=await sb.functions.invoke('notifications',{body:{action:'cle'}});if(data&&data.cle)await abonner(data.cle)}catch(e){console.error(e)}}
 async function activerNotif(){
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){S.notif='refuse';render();toast('Notifications refusées. Tu peux les réactiver dans les réglages du téléphone.');return}
     const {data,error}=await sb.functions.invoke('notifications',{body:{action:'cle'}});if(error||!data||!data.cle)throw error||new Error('clé');
-    const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
-    const sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.cle)});
-    const j=sub.toJSON();const {error:e2}=await sb.from('abonnements_push').upsert({endpoint:j.endpoint,user_id:S.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth});if(e2)throw e2;
+    await abonner(data.cle);
     S.notif='ok';render();toast('Notifications activées');
   }catch(e){console.error(e);toast('Impossible d\'activer les notifications pour le moment.')}
 }
